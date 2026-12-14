@@ -90,39 +90,46 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
       });
     };
 
+    let workingW = workingWidth;
+    let workingH = workingHeight;
+
+    // If a Resize step is chained alongside Target Size compression, apply maxWidthPx first
+    if (req.settings.maxWidthPx && req.settings.maxWidthPx > 0 && req.settings.maxWidthPx < workingW) {
+      const scaledW = Math.max(1, Math.round(req.settings.maxWidthPx));
+      const scaledH = Math.max(1, Math.round((workingH * scaledW) / workingW));
+      workingW = scaledW;
+      workingH = scaledH;
+    }
+
     let outcome;
     let alreadyUnderTarget = false;
 
     if (req.settings.mode === 'resize' && req.settings.maxWidthPx && req.settings.maxWidthPx > 0) {
-      // Resize mode: keep proportions, never upscale beyond workingWidth
-      const targetW = Math.min(workingWidth, Math.max(1, Math.round(req.settings.maxWidthPx)));
-      const targetH =
-        targetW === workingWidth
-          ? workingHeight
-          : Math.max(1, Math.round((workingHeight * targetW) / workingWidth));
-
       post({ type: 'progress', id: req.id, progress: 50 });
-      const blob = await encodeAt(targetW, targetH, req.settings.quality);
+      const blob = await encodeAt(workingW, workingH, req.settings.quality);
       post({ type: 'progress', id: req.id, progress: 95 });
       outcome = {
         blob,
-        width: targetW,
-        height: targetH,
+        width: workingW,
+        height: workingH,
         quality: req.settings.quality,
         targetReached: true,
       };
     } else {
-      // Target-size mode: if file is already under targetBytes, strip metadata gently
-      // without enlarging the file or needlessly shrinking dimensions.
       const targetBytes = req.settings.targetBytes;
-      alreadyUnderTarget = targetBytes !== null && targetBytes > 0 && req.originalBytes <= targetBytes;
+      alreadyUnderTarget =
+        targetBytes !== null &&
+        targetBytes > 0 &&
+        req.originalBytes <= targetBytes &&
+        !edited &&
+        workingW === workingWidth;
 
       if (alreadyUnderTarget) {
-        let bestBlob = await encodeAt(workingWidth, workingHeight, Math.max(req.settings.quality, 0.9));
+        let bestBlob = await encodeAt(workingW, workingH, Math.max(req.settings.quality, 0.9));
         let bestQ = Math.max(req.settings.quality, 0.9);
         if (bestBlob.size > req.originalBytes && outputFormat !== 'image/png') {
           for (const q of [0.8, 0.65, 0.5, 0.35]) {
-            const cand = await encodeAt(workingWidth, workingHeight, q);
+            const cand = await encodeAt(workingW, workingH, q);
             if (cand.size < bestBlob.size) {
               bestBlob = cand;
               bestQ = q;
@@ -133,15 +140,15 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
         post({ type: 'progress', id: req.id, progress: 95 });
         outcome = {
           blob: bestBlob,
-          width: workingWidth,
-          height: workingHeight,
+          width: workingW,
+          height: workingH,
           quality: bestQ,
           targetReached: bestBlob.size <= targetBytes!,
         };
       } else {
         outcome = await compressToTarget({
-          originalWidth: workingWidth,
-          originalHeight: workingHeight,
+          originalWidth: workingW,
+          originalHeight: workingH,
           format: outputFormat,
           startQuality: req.settings.quality,
           targetBytes,
