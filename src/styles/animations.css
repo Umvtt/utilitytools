@@ -162,11 +162,14 @@
   to { transform: translateX(100%); }
 }
 
-/* Lively buttons & pills */
+/* Lively buttons, tabs & pills */
 .btn,
 .icon-btn,
 .seg-btn,
-.preset-chip {
+.preset-chip,
+.mode-tab,
+.mini-btn,
+.toast__action {
   transition:
     transform 160ms var(--ease-spring),
     background-color 180ms ease,
@@ -178,7 +181,10 @@
 .btn:active:not(:disabled),
 .icon-btn:active:not(:disabled),
 .seg-btn:active:not(:disabled),
-.preset-chip:active:not(:disabled) {
+.preset-chip:active:not(:disabled),
+.mode-tab:active:not(:disabled),
+.mini-btn:active:not(:disabled),
+.toast__action:active:not(:disabled) {
   transform: scale(0.96);
 }
 

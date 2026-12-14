@@ -1,6 +1,6 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-type IconName =
+export type IconName =
   | 'toolbox'
   | 'shield'
   | 'upload'
@@ -12,7 +12,15 @@ type IconName =
   | 'sparkles'
   | 'check'
   | 'zip'
-  | 'stop';
+  | 'stop'
+  | 'arrowRight'
+  | 'sliders'
+  | 'resize'
+  | 'undo'
+  | 'alert'
+  | 'info'
+  | 'plus'
+  | 'image';
 
 const ICON_PATHS: Record<IconName, string[]> = {
   toolbox: [
@@ -61,6 +69,44 @@ const ICON_PATHS: Record<IconName, string[]> = {
     'M10 10h2M10 13h2M10 16h2',
   ],
   stop: ['M6 6h12v12H6z'],
+  arrowRight: ['M5 12h14', 'm13 6 6 6-6 6'],
+  sliders: [
+    'M4 21v-7',
+    'M4 10V3',
+    'M12 21v-9',
+    'M12 8V3',
+    'M20 21v-5',
+    'M20 12V3',
+    'M2 14h4',
+    'M10 8h4',
+    'M18 16h4',
+  ],
+  resize: [
+    'M15 3h6v6',
+    'M9 21H3v-6',
+    'M21 3l-7 7',
+    'M3 21l7-7',
+  ],
+  undo: [
+    'M3 7v6h6',
+    'M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13',
+  ],
+  alert: [
+    'M12 9v4',
+    'M12 17h.01',
+    'M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z',
+  ],
+  info: [
+    'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z',
+    'M12 16v-4',
+    'M12 8h.01',
+  ],
+  plus: ['M12 5v14', 'M5 12h14'],
+  image: [
+    'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z',
+    'M9 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z',
+    'm21 15-5-5L5 21',
+  ],
 };
 
 export function createIcon(name: IconName, size = 18): SVGSVGElement {
@@ -74,6 +120,7 @@ export function createIcon(name: IconName, size = 18): SVGSVGElement {
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('icon');
 
   for (const d of ICON_PATHS[name]) {
     const path = document.createElementNS(SVG_NS, 'path');
