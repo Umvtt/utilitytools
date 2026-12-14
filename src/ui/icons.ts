@@ -20,7 +20,15 @@ export type IconName =
   | 'alert'
   | 'info'
   | 'plus'
-  | 'image';
+  | 'image'
+  | 'crop'
+  | 'rotateLeft'
+  | 'rotateRight'
+  | 'flipH'
+  | 'flipV'
+  | 'blur'
+  | 'compare'
+  | 'close';
 
 const ICON_PATHS: Record<IconName, string[]> = {
   toolbox: [
@@ -106,6 +114,47 @@ const ICON_PATHS: Record<IconName, string[]> = {
     'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z',
     'M9 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z',
     'm21 15-5-5L5 21',
+  ],
+  crop: [
+    'M6 2v14a2 2 0 0 0 2 2h14',
+    'M18 22V8a2 2 0 0 0-2-2H2',
+  ],
+  rotateLeft: [
+    'M3 12a9 9 0 1 0 3-6.7L3 8',
+    'M3 3v5h5',
+  ],
+  rotateRight: [
+    'M21 12a9 9 0 1 1-3-6.7L21 8',
+    'M21 3v5h-5',
+  ],
+  flipH: [
+    'M12 3v18',
+    'M8 7 3 12l5 5V7Z',
+    'M16 7l5 5-5 5V7Z',
+  ],
+  flipV: [
+    'M3 12h18',
+    'M7 8l5-5 5 5H7Z',
+    'M7 16l5 5 5-5H7Z',
+  ],
+  blur: [
+    'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+    'M8 12h.01',
+    'M12 8h.01',
+    'M12 12h.01',
+    'M12 16h.01',
+    'M16 12h.01',
+  ],
+  compare: [
+    'M12 3v18',
+    'M5 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1',
+    'M19 7h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1',
+    'M8 12H5',
+    'M19 12h-3',
+  ],
+  close: [
+    'M18 6 6 18',
+    'M6 6l12 12',
   ],
 };
 

@@ -9,6 +9,7 @@ import { formatBytes, prefersReducedMotion } from '../../ui/formatBytes';
 import { createIcon } from '../../ui/icons';
 import type { ToastManager } from '../../ui/toast';
 import type { ToolboxTool } from '../registry';
+import { ImageEditorModal, type EditorTab } from './ImageEditorModal';
 import {
   SLIDER_STEPS,
   bytesToSliderPos,
@@ -17,6 +18,7 @@ import {
   estimateTargetSizeOutcome,
   sliderPosToBytes,
 } from './sliderMath';
+import { createEmptyEdits, hasActiveEdits } from './transforms';
 import type {
   FormatChoice,
   ImageProcessSettings,
@@ -36,6 +38,8 @@ interface CardRefs {
   progressFill: HTMLDivElement;
   badgesEl: HTMLDivElement;
   messageEl: HTMLParagraphElement;
+  editBtn: HTMLButtonElement;
+  compareBtn: HTMLButtonElement;
   downloadBtn: HTMLButtonElement;
   removeBtn: HTMLButtonElement;
 }
@@ -1233,6 +1237,7 @@ export class ImageStudioView implements ToolboxTool {
         originalBytes: file.size,
         originalWidth: origW,
         originalHeight: origH,
+        edits: createEmptyEdits(),
         result: null,
         errorKey: validation.ok ? null : validation.error,
         previewUrl: canCreateThumb ? URL.createObjectURL(file) : null,
@@ -1320,6 +1325,18 @@ export class ImageStudioView implements ToolboxTool {
     const actions = document.createElement('div');
     actions.className = 'file-card__actions';
 
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'mini-btn';
+    editBtn.appendChild(createIcon('crop', 16));
+    editBtn.addEventListener('click', () => this.openEditor(item, 'crop'));
+
+    const compareBtn = document.createElement('button');
+    compareBtn.type = 'button';
+    compareBtn.className = 'mini-btn is-hidden';
+    compareBtn.appendChild(createIcon('compare', 16));
+    compareBtn.addEventListener('click', () => this.openEditor(item, 'compare'));
+
     const downloadBtn = document.createElement('button');
     downloadBtn.type = 'button';
     downloadBtn.className = 'mini-btn mini-btn--download is-hidden';
@@ -1332,7 +1349,7 @@ export class ImageStudioView implements ToolboxTool {
     removeBtn.appendChild(createIcon('trash', 16));
     removeBtn.addEventListener('click', () => this.removeItem(item.id));
 
-    actions.append(downloadBtn, removeBtn);
+    actions.append(editBtn, compareBtn, downloadBtn, removeBtn);
     li.append(thumb, body, actions);
 
     const refs: CardRefs = {
@@ -1342,12 +1359,36 @@ export class ImageStudioView implements ToolboxTool {
       progressFill,
       badgesEl,
       messageEl,
+      editBtn,
+      compareBtn,
       downloadBtn,
       removeBtn,
     };
 
     this.renderCardState(item, refs, false);
     return refs;
+  }
+
+  private openEditor(item: QueueItem, initialTab: EditorTab): void {
+    if (this.isProcessing || !item.detectedType) return;
+    const modal = new ImageEditorModal({
+      locale: this.locale,
+      item,
+      initialTab,
+      onApply: (edits) => {
+        item.edits = edits;
+        item.status = 'queued';
+        item.progress = 0;
+        item.result = null;
+        this.batchFinishedState = 'none';
+        this.updateCard(item, false);
+        this.updateWorkspaceControls();
+      },
+      onClose: () => {
+        // nothing extra needed
+      },
+    });
+    void modal.open();
   }
 
   private updateCard(item: QueueItem, animateCompletion = false): void {
@@ -1357,6 +1398,19 @@ export class ImageStudioView implements ToolboxTool {
   }
 
   private renderCardState(item: QueueItem, refs: CardRefs, animateCompletion: boolean): void {
+    const isValid = item.detectedType !== null;
+    const isEdited = hasActiveEdits(item.edits);
+
+    refs.editBtn.setAttribute('aria-label', `${this.t.editFileLabel}: ${item.displayName}`);
+    refs.editBtn.title = this.t.editFileLabel;
+    refs.editBtn.disabled = this.isProcessing || !isValid;
+    refs.editBtn.classList.toggle('is-hidden', !isValid);
+
+    refs.compareBtn.setAttribute('aria-label', `${this.t.compareFileLabel}: ${item.displayName}`);
+    refs.compareBtn.title = this.t.compareFileLabel;
+    refs.compareBtn.disabled = this.isProcessing;
+    refs.compareBtn.classList.toggle('is-hidden', !isValid || (!item.result && !isEdited));
+
     refs.downloadBtn.setAttribute('aria-label', `${this.t.downloadFileLabel}: ${item.displayName}`);
     refs.downloadBtn.title = this.t.downloadFileLabel;
     refs.removeBtn.setAttribute('aria-label', `${this.t.removeFileLabel}: ${item.displayName}`);
@@ -1437,6 +1491,13 @@ export class ImageStudioView implements ToolboxTool {
     }
     refs.badgesEl.appendChild(statusBadge);
 
+    if (hasActiveEdits(item.edits)) {
+      const editedBadge = document.createElement('span');
+      editedBadge.className = 'badge badge--accent';
+      editedBadge.textContent = this.t.badgeEdited;
+      refs.badgesEl.appendChild(editedBadge);
+    }
+
     if (item.result) {
       const fmtBadge = document.createElement('span');
       fmtBadge.className = 'badge';
@@ -1489,7 +1550,9 @@ export class ImageStudioView implements ToolboxTool {
     if (res) {
       const dimPair = document.createElement('span');
       dimPair.className = 'metric-pair';
-      if (res.resized) {
+      const dimsChanged =
+        res.outputWidth !== res.originalWidth || res.outputHeight !== res.originalHeight;
+      if (dimsChanged) {
         dimPair.append(
           document.createTextNode(`${res.originalWidth}×${res.originalHeight}`),
           createIcon('arrowRight', 13),
@@ -1704,6 +1767,7 @@ export class ImageStudioView implements ToolboxTool {
             file: item.file,
             detectedType: item.detectedType,
             settings,
+            edits: item.edits,
             callbacks: {
               onStatus: (st) => {
                 if (this.isCancelled) return;
@@ -1778,7 +1842,11 @@ export class ImageStudioView implements ToolboxTool {
 
     for (const item of this.items) {
       const refs = this.cardMap.get(item.id);
-      if (refs) refs.removeBtn.disabled = false;
+      if (refs) {
+        refs.removeBtn.disabled = false;
+        refs.editBtn.disabled = item.detectedType === null;
+        refs.compareBtn.disabled = false;
+      }
     }
 
     this.syncSlidersFromQueue(false);

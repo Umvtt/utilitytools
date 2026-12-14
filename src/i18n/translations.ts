@@ -95,6 +95,36 @@ export interface Translations {
   largeBatchNotice: string;
   footerNote: string;
   skipToContent: string;
+  editFileLabel: string;
+  compareFileLabel: string;
+  badgeEdited: string;
+  editorTitle: string;
+  editorTabCrop: string;
+  editorTabRotate: string;
+  editorTabBlur: string;
+  editorTabCompare: string;
+  editorApply: string;
+  editorResetAll: string;
+  editorClose: string;
+  editorLoading: string;
+  cropFree: string;
+  cropReset: string;
+  cropHint: string;
+  rotateLeft: string;
+  rotateRight: string;
+  flipHorizontal: string;
+  flipVertical: string;
+  rotateHint: string;
+  blurHint: string;
+  blurStrength: string;
+  blurUndo: string;
+  blurClear: string;
+  blurCount: string;
+  compareBefore: string;
+  compareAfter: string;
+  compareSliderLabel: string;
+  compareHintProcessed: string;
+  compareHintPreview: string;
 }
 
 export const translations: Record<Locale, Translations> = {
@@ -193,6 +223,36 @@ export const translations: Record<Locale, Translations> = {
     largeBatchNotice: 'Large batch detected — animations simplified for smooth speed.',
     footerNote: 'Open source · No ads, no tracking, no uploads · Runs offline once loaded.',
     skipToContent: 'Skip to main content',
+    editFileLabel: 'Edit image (crop, rotate, blur)',
+    compareFileLabel: 'Compare before and after',
+    badgeEdited: 'Edited',
+    editorTitle: 'Edit & Compare',
+    editorTabCrop: 'Crop',
+    editorTabRotate: 'Rotate & Flip',
+    editorTabBlur: 'Privacy Blur',
+    editorTabCompare: 'Before / After',
+    editorApply: 'Apply Edits',
+    editorResetAll: 'Reset All',
+    editorClose: 'Close',
+    editorLoading: 'Loading image…',
+    cropFree: 'Free',
+    cropReset: 'Full image',
+    cropHint: 'Drag corners to resize or drag inside the box to move.',
+    rotateLeft: 'Rotate Left',
+    rotateRight: 'Rotate Right',
+    flipHorizontal: 'Flip Horizontal',
+    flipVertical: 'Flip Vertical',
+    rotateHint: 'Rotation and flips are permanently applied when saved.',
+    blurHint: 'Drag across any private area (faces, plates, addresses). Permanently baked into the saved copy.',
+    blurStrength: 'Blur Strength',
+    blurUndo: 'Undo Last',
+    blurClear: 'Clear Blurs',
+    blurCount: 'blurred areas',
+    compareBefore: 'Before',
+    compareAfter: 'After',
+    compareSliderLabel: 'Before and after comparison position',
+    compareHintProcessed: 'Comparing your original photo against the processed result.',
+    compareHintPreview: 'Live preview of your edits. Process the image to compare final compression.',
   },
   tr: {
     appName: 'File Toolbox',
@@ -289,6 +349,36 @@ export const translations: Record<Locale, Translations> = {
     largeBatchNotice: 'Büyük toplu işlem algılandı — akıcı hız için animasyonlar sadeleştirildi.',
     footerNote: 'Açık kaynak · Reklam, izleme ve yükleme yok · Yüklendikten sonra çevrimdışı çalışır.',
     skipToContent: 'Ana içeriğe geç',
+    editFileLabel: 'Görseli düzenle (kırp, döndür, bulanıklaştır)',
+    compareFileLabel: 'Önce ve sonra karşılaştır',
+    badgeEdited: 'Düzenlendi',
+    editorTitle: 'Düzenle ve Karşılaştır',
+    editorTabCrop: 'Kırp',
+    editorTabRotate: 'Döndür ve Çevir',
+    editorTabBlur: 'Gizlilik Bulanıklığı',
+    editorTabCompare: 'Önce / Sonra',
+    editorApply: 'Düzenlemeyi Uygula',
+    editorResetAll: 'Sıfırla',
+    editorClose: 'Kapat',
+    editorLoading: 'Görsel yükleniyor…',
+    cropFree: 'Serbest',
+    cropReset: 'Tam görsel',
+    cropHint: 'Boyutlandırmak için köşeleri, taşımak için kutunun içini sürükleyin.',
+    rotateLeft: 'Sola Döndür',
+    rotateRight: 'Sağa Döndür',
+    flipHorizontal: 'Yatay Çevir',
+    flipVertical: 'Dikey Çevir',
+    rotateHint: 'Döndürme ve çevirmeler kaydedilen kopyaya kalıcı olarak uygulanır.',
+    blurHint: 'Gizli alanların (yüz, plaka, adres) üzerine sürükleyin. Kaydedilen kopyaya kalıcı olarak işlenir.',
+    blurStrength: 'Bulanıklık Gücü',
+    blurUndo: 'Sonuncuyu Geri Al',
+    blurClear: 'Tümünü Temizle',
+    blurCount: 'bulanık alan',
+    compareBefore: 'Önce',
+    compareAfter: 'Sonra',
+    compareSliderLabel: 'Önce ve sonra karşılaştırma konumu',
+    compareHintProcessed: 'Orijinal fotoğrafınız ile işlenmiş sonuç karşılaştırılıyor.',
+    compareHintPreview: 'Düzenlemelerinizin canlı önizlemesi. Son sıkıştırmayı görmek için görseli işleyin.',
   },
 };
 
