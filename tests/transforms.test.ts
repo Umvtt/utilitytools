@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MIN_BLUR_STRENGTH,
   clampNormalizedRect,
   computeAspectCrop,
   createEmptyEdits,
@@ -63,6 +64,12 @@ describe('image editor transform geometry', () => {
     expect(getFinalEditedDimensions(1600, 1200, edited)).toEqual({ width: 600, height: 800 });
 
     expect(hasActiveEdits({ ...empty, flipH: true })).toBe(true);
-    expect(hasActiveEdits({ ...empty, blurRegions: [{ x: 0.1, y: 0.1, w: 0.2, h: 0.2, strength: 70 }] })).toBe(true);
+    expect(
+      hasActiveEdits({
+        ...empty,
+        blurRegions: [{ x: 0.1, y: 0.1, w: 0.2, h: 0.2, mode: 'blackout', strength: 75 }],
+      })
+    ).toBe(true);
+    expect(MIN_BLUR_STRENGTH).toBeGreaterThanOrEqual(50);
   });
 });

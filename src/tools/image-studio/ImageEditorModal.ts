@@ -3,6 +3,7 @@ import { formatBytes } from '../../ui/formatBytes';
 import { createIcon } from '../../ui/icons';
 import { decodeHeicToBitmap } from './heic';
 import {
+  MIN_BLUR_STRENGTH,
   clampNormalizedRect,
   cloneEdits,
   computeAspectCrop,
@@ -12,7 +13,7 @@ import {
   renderEditedCanvas,
   rotateDegrees,
 } from './transforms';
-import type { ImageEdits, NormalizedRect, QueueItem } from './types';
+import type { ImageEdits, NormalizedRect, PrivacyMode, QueueItem } from './types';
 
 export type EditorTab = 'crop' | 'rotate' | 'blur' | 'compare';
 
@@ -49,7 +50,8 @@ export class ImageEditorModal {
   // Interactive canvas refs
   private editCanvas!: HTMLCanvasElement;
   private drag: DragMode = { kind: 'none' };
-  private blurStrength = 70;
+  private privacyMode: PrivacyMode = 'blackout';
+  private blurStrength = 75;
   private compareSplit = 50; // 0..100%
 
   private handleKeyDown = (e: KeyboardEvent) => {
@@ -630,7 +632,8 @@ export class ImageEditorModal {
       if (w >= 0.015 && h >= 0.015) {
         this.draft.blurRegions.push({
           ...clampNormalizedRect({ x, y, w, h }, 0.015),
-          strength: this.blurStrength,
+          mode: this.privacyMode,
+          strength: Math.max(MIN_BLUR_STRENGTH, this.blurStrength),
         });
         this.updateBlurBadge();
       }
@@ -648,6 +651,22 @@ export class ImageEditorModal {
     const leftGroup = document.createElement('div');
     leftGroup.className = 'editor-btn-group';
 
+    const blackoutBtn = document.createElement('button');
+    blackoutBtn.type = 'button';
+    blackoutBtn.className = 'preset-chip';
+    blackoutBtn.textContent = this.t.privacyModeBlackout;
+    blackoutBtn.setAttribute('aria-pressed', String(this.privacyMode === 'blackout'));
+
+    const blurBtn = document.createElement('button');
+    blurBtn.type = 'button';
+    blurBtn.className = 'preset-chip';
+    blurBtn.textContent = this.t.privacyModeBlur;
+    blurBtn.setAttribute('aria-pressed', String(this.privacyMode === 'blur'));
+
+    const strengthWrap = document.createElement('div');
+    strengthWrap.className = 'editor-btn-group';
+    strengthWrap.classList.toggle('is-hidden', this.privacyMode !== 'blur');
+
     const strengthLabel = document.createElement('label');
     strengthLabel.className = 'setting-label';
     strengthLabel.htmlFor = 'ft-blur-strength';
@@ -656,19 +675,24 @@ export class ImageEditorModal {
     const slider = document.createElement('input');
     slider.id = 'ft-blur-strength';
     slider.type = 'range';
-    slider.min = '25';
+    slider.min = String(MIN_BLUR_STRENGTH);
     slider.max = '100';
     slider.value = String(this.blurStrength);
     slider.className = 'ft-slider';
-    slider.style.width = '140px';
-    slider.style.setProperty('--pct', `${((this.blurStrength - 25) / 75) * 100}%`);
+    slider.style.width = '128px';
+    const setFill = (v: number) => {
+      const pct = ((v - MIN_BLUR_STRENGTH) / (100 - MIN_BLUR_STRENGTH)) * 100;
+      slider.style.setProperty('--slider-pct', `${pct.toFixed(1)}%`);
+    };
+    setFill(this.blurStrength);
     slider.addEventListener('input', () => {
-      this.blurStrength = Number(slider.value);
+      this.blurStrength = Math.max(MIN_BLUR_STRENGTH, Number(slider.value));
       strengthLabel.textContent = `${this.t.blurStrength}: ${this.blurStrength}%`;
-      slider.style.setProperty('--pct', `${((this.blurStrength - 25) / 75) * 100}%`);
+      setFill(this.blurStrength);
     });
 
-    leftGroup.append(strengthLabel, slider);
+    strengthWrap.append(strengthLabel, slider);
+    leftGroup.append(blackoutBtn, blurBtn, strengthWrap);
 
     const rightGroup = document.createElement('div');
     rightGroup.className = 'editor-btn-group';
@@ -703,11 +727,36 @@ export class ImageEditorModal {
     rightGroup.append(this.blurCountBadge, undoBtn, clearBtn);
     toolbar.append(leftGroup, rightGroup);
 
+    const warningBanner = document.createElement('div');
+    warningBanner.className = 'summary-banner summary-banner--warning';
+    warningBanner.classList.toggle('is-hidden', this.privacyMode !== 'blur');
+    warningBanner.setAttribute('role', 'alert');
+    const warnLeft = document.createElement('span');
+    warnLeft.className = 'summary-banner__left';
+    warnLeft.appendChild(createIcon('alert', 16));
+    const warnText = document.createElement('span');
+    warnText.textContent = this.t.blurWarning;
+    warnLeft.appendChild(warnText);
+    warningBanner.appendChild(warnLeft);
+
     const hint = document.createElement('p');
     hint.className = 'setting-hint';
-    hint.textContent = this.t.blurHint;
+    hint.textContent =
+      this.privacyMode === 'blackout' ? this.t.blackoutHint : this.t.blurHint;
 
-    this.controlsEl.append(toolbar, hint);
+    const setMode = (next: PrivacyMode) => {
+      this.privacyMode = next;
+      blackoutBtn.setAttribute('aria-pressed', String(next === 'blackout'));
+      blurBtn.setAttribute('aria-pressed', String(next === 'blur'));
+      strengthWrap.classList.toggle('is-hidden', next !== 'blur');
+      warningBanner.classList.toggle('is-hidden', next !== 'blur');
+      hint.textContent = next === 'blackout' ? this.t.blackoutHint : this.t.blurHint;
+    };
+
+    blackoutBtn.addEventListener('click', () => setMode('blackout'));
+    blurBtn.addEventListener('click', () => setMode('blur'));
+
+    this.controlsEl.append(toolbar, warningBanner, hint);
   }
 
   private renderCompareTab(): void {

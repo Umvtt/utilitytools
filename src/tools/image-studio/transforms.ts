@@ -106,11 +106,13 @@ export interface CanvasFactory {
   (width: number, height: number): OffscreenCanvas | HTMLCanvasElement;
 }
 
+export const MIN_BLUR_STRENGTH = 50;
+
 /**
- * Applies Rotate -> Flip -> Permanent Privacy Blur -> Crop onto a canvas.
+ * Applies Rotate -> Flip -> Permanent Privacy Redaction (Black out / Blur) -> Crop onto a canvas.
  * Works identically in OffscreenCanvas (Web Worker) and HTMLCanvasElement (main thread).
- * Privacy blur uses multi-pass downsampling + upsampling so underlying pixels are
- * permanently destroyed in the saved output (works across all browsers without ctx.filter).
+ * - 'blackout' completely replaces every pixel in the box with solid #000000.
+ * - 'blur' uses strong multi-pass downsampling + upsampling (minimum strength 50%).
  */
 export function renderEditedCanvas(
   source: CanvasImageSource,
@@ -146,7 +148,7 @@ export function renderEditedCanvas(
   octx.drawImage(source, -srcWidth / 2, -srcHeight / 2, srcWidth, srcHeight);
   octx.restore();
 
-  // 2. Permanent Privacy Blur regions (in oriented image coordinates)
+  // 2. Permanent Privacy Redaction regions (in oriented image coordinates)
   for (const region of edits.blurRegions) {
     const r = clampNormalizedRect(region, 0.005);
     const rx = Math.floor(r.x * orientedW);
@@ -155,12 +157,21 @@ export function renderEditedCanvas(
     const rh = Math.max(2, Math.min(orientedH - ry, Math.ceil(r.h * orientedH)));
     if (rw < 2 || rh < 2) continue;
 
-    const strength = Math.min(100, Math.max(10, region.strength || 60));
-    // Strong irreversible downsampling factor
+    if (region.mode === 'blackout') {
+      // Completely overwrite underlying pixels with solid black (zero residual data)
+      octx.save();
+      octx.fillStyle = '#000000';
+      octx.fillRect(rx, ry, rw, rh);
+      octx.restore();
+      continue;
+    }
+
+    // Visual blur option with strong minimum strength
+    const strength = Math.min(100, Math.max(MIN_BLUR_STRENGTH, region.strength || 75));
     const baseSide = Math.min(orientedW, orientedH);
     const blockPx = Math.max(
-      6,
-      Math.round(baseSide * (0.014 + (strength / 100) * 0.042))
+      10,
+      Math.round(baseSide * (0.022 + (strength / 100) * 0.048))
     );
     const tinyW = Math.max(1, Math.min(rw, Math.round(rw / blockPx)));
     const tinyH = Math.max(1, Math.min(rh, Math.round(rh / blockPx)));
@@ -176,7 +187,6 @@ export function renderEditedCanvas(
     tctx.imageSmoothingQuality = 'medium';
     tctx.drawImage(orientedCanvas, rx, ry, rw, rh, 0, 0, tinyW, tinyH);
 
-    // Smooth upsample back onto the oriented canvas (permanently replaces original pixels)
     octx.save();
     octx.beginPath();
     octx.rect(rx, ry, rw, rh);
@@ -184,7 +194,6 @@ export function renderEditedCanvas(
     octx.imageSmoothingEnabled = true;
     octx.imageSmoothingQuality = 'high';
     octx.drawImage(tiny, 0, 0, tinyW, tinyH, rx, ry, rw, rh);
-    // Second gentle pass softens any residual block edges
     const midW = Math.max(2, Math.min(rw, tinyW * 2));
     const midH = Math.max(2, Math.min(rh, tinyH * 2));
     const mid = createCanvas(midW, midH);

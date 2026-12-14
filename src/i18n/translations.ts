@@ -115,6 +115,10 @@ export interface Translations {
   flipHorizontal: string;
   flipVertical: string;
   rotateHint: string;
+  privacyModeBlackout: string;
+  privacyModeBlur: string;
+  blackoutHint: string;
+  blurWarning: string;
   blurHint: string;
   blurStrength: string;
   blurUndo: string;
@@ -229,7 +233,7 @@ export const translations: Record<Locale, Translations> = {
     editorTitle: 'Edit & Compare',
     editorTabCrop: 'Crop',
     editorTabRotate: 'Rotate & Flip',
-    editorTabBlur: 'Privacy Blur',
+    editorTabBlur: 'Hide Private Info',
     editorTabCompare: 'Before / After',
     editorApply: 'Apply Edits',
     editorResetAll: 'Reset All',
@@ -243,11 +247,15 @@ export const translations: Record<Locale, Translations> = {
     flipHorizontal: 'Flip Horizontal',
     flipVertical: 'Flip Vertical',
     rotateHint: 'Rotation and flips are permanently applied when saved.',
-    blurHint: 'Drag across any private area (faces, plates, addresses). Permanently baked into the saved copy.',
+    privacyModeBlackout: 'Black out (Recommended)',
+    privacyModeBlur: 'Blur (Visual only)',
+    blackoutHint: 'Drag across private areas (IDs, text, numbers, faces). Solid black permanently replaces those pixels in the saved copy.',
+    blurWarning: 'Warning: Blur is for visual softening only and is NOT safe for text, numbers, or IDs. Use Black out to completely erase private pixels.',
+    blurHint: 'Drag across areas to soften visually. Minimum strength is 50%.',
     blurStrength: 'Blur Strength',
     blurUndo: 'Undo Last',
-    blurClear: 'Clear Blurs',
-    blurCount: 'blurred areas',
+    blurClear: 'Clear All',
+    blurCount: 'hidden areas',
     compareBefore: 'Before',
     compareAfter: 'After',
     compareSliderLabel: 'Before and after comparison position',
@@ -355,7 +363,7 @@ export const translations: Record<Locale, Translations> = {
     editorTitle: 'Düzenle ve Karşılaştır',
     editorTabCrop: 'Kırp',
     editorTabRotate: 'Döndür ve Çevir',
-    editorTabBlur: 'Gizlilik Bulanıklığı',
+    editorTabBlur: 'Gizli Bilgiyi Gizle',
     editorTabCompare: 'Önce / Sonra',
     editorApply: 'Düzenlemeyi Uygula',
     editorResetAll: 'Sıfırla',
@@ -369,11 +377,15 @@ export const translations: Record<Locale, Translations> = {
     flipHorizontal: 'Yatay Çevir',
     flipVertical: 'Dikey Çevir',
     rotateHint: 'Döndürme ve çevirmeler kaydedilen kopyaya kalıcı olarak uygulanır.',
-    blurHint: 'Gizli alanların (yüz, plaka, adres) üzerine sürükleyin. Kaydedilen kopyaya kalıcı olarak işlenir.',
+    privacyModeBlackout: 'Karart (Önerilen)',
+    privacyModeBlur: 'Bulanıklaştır (Görsel)',
+    blackoutHint: 'Gizli alanların (kimlik, metin, sayı, yüz) üzerine sürükleyin. Düz siyah, kaydedilen kopyada o pikselleri tamamen siler.',
+    blurWarning: 'Uyarı: Bulanıklaştırma yalnızca görsel yumuşatma içindir; metin, sayı veya kimlik bilgileri için güvenli DEĞİLDİR. Pikselleri tamamen silmek için Karart kullanın.',
+    blurHint: 'Görsel olarak yumuşatmak istediğiniz alanların üzerine sürükleyin. En düşük güç %50’dir.',
     blurStrength: 'Bulanıklık Gücü',
     blurUndo: 'Sonuncuyu Geri Al',
     blurClear: 'Tümünü Temizle',
-    blurCount: 'bulanık alan',
+    blurCount: 'gizli alan',
     compareBefore: 'Önce',
     compareAfter: 'Sonra',
     compareSliderLabel: 'Önce ve sonra karşılaştırma konumu',

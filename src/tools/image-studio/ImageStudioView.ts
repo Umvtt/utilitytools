@@ -33,6 +33,7 @@ const THUMBNAIL_LIMIT = 60;
 
 interface CardRefs {
   li: HTMLLIElement;
+  thumbEl: HTMLDivElement;
   nameEl: HTMLSpanElement;
   metricsEl: HTMLDivElement;
   progressFill: HTMLDivElement;
@@ -1354,6 +1355,7 @@ export class ImageStudioView implements ToolboxTool {
 
     const refs: CardRefs = {
       li,
+      thumbEl: thumb,
       nameEl,
       metricsEl,
       progressFill,
@@ -1797,6 +1799,21 @@ export class ImageStudioView implements ToolboxTool {
           item.result = result;
           item.progress = 100;
           item.status = result.targetReached ? 'done' : 'target-missed';
+
+          // Replace card thumbnail with processed/redacted result so hidden areas aren't shown
+          if (this.items.length < THUMBNAIL_LIMIT) {
+            if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+            item.previewUrl = URL.createObjectURL(result.blob);
+            const refs = this.cardMap.get(item.id);
+            if (refs) {
+              const img = document.createElement('img');
+              img.src = item.previewUrl;
+              img.alt = '';
+              img.decoding = 'async';
+              refs.thumbEl.replaceChildren(img);
+            }
+          }
+
           this.updateCard(item, true);
         } catch (err) {
           const code = err instanceof Error ? err.message : 'unknown';
