@@ -100,8 +100,8 @@ export async function compressToTarget(params: {
 
     if (minQBlob.size <= targetBytes) {
       // Binary search for the highest quality in [MIN_LOSSY_QUALITY, startQuality] that fits
-      let low = COMPRESSION_CONSTANTS.MIN_LOSSY_QUALITY;
-      let high = startQuality;
+      let low: number = COMPRESSION_CONSTANTS.MIN_LOSSY_QUALITY;
+      let high: number = startQuality;
       let bestFitting: EncodeAttempt = {
         blob: minQBlob,
         width: originalWidth,

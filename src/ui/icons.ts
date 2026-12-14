@@ -1,0 +1,85 @@
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+type IconName =
+  | 'toolbox'
+  | 'shield'
+  | 'upload'
+  | 'sun'
+  | 'moon'
+  | 'globe'
+  | 'download'
+  | 'trash'
+  | 'sparkles'
+  | 'check'
+  | 'zip'
+  | 'stop';
+
+const ICON_PATHS: Record<IconName, string[]> = {
+  toolbox: [
+    'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z',
+    'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+    'M3 13h18',
+    'M10 13v2h4v-2',
+  ],
+  shield: [
+    'M12 3 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3Z',
+    'm9 12 2 2 4-4',
+  ],
+  upload: [
+    'M12 16V4',
+    'm7 9 5-5 5 5',
+    'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+  ],
+  sun: [
+    'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+    'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41',
+  ],
+  moon: ['M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z'],
+  globe: [
+    'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z',
+    'M2 12h20',
+    'M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z',
+  ],
+  download: [
+    'M12 3v12',
+    'm7 10 5 5 5-5',
+    'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+  ],
+  trash: [
+    'M3 6h18',
+    'M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2',
+    'M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6',
+  ],
+  sparkles: [
+    'M12 3l1.8 4.8L19 9.5l-5.2 1.7L12 16l-1.8-4.8L5 9.5l5.2-1.7L12 3Z',
+    'M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z',
+  ],
+  check: ['m5 13 4 4L19 7'],
+  zip: [
+    'M4 4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4Z',
+    'M14 2v6h6',
+    'M10 10h2M10 13h2M10 16h2',
+  ],
+  stop: ['M6 6h12v12H6z'],
+};
+
+export function createIcon(name: IconName, size = 18): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+
+  for (const d of ICON_PATHS[name]) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+  }
+
+  return svg;
+}
