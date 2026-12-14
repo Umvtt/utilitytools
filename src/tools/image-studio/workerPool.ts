@@ -1,6 +1,7 @@
 import type { DetectedImageType } from '../../security/validation';
 import { decodeHeicToBitmap } from './heic';
 import type {
+  ImageEdits,
   ImageProcessSettings,
   ProcessedImageResult,
   WorkerProcessRequest,
@@ -66,9 +67,10 @@ export class ImageWorkerPool {
     file: File;
     detectedType: DetectedImageType;
     settings: ImageProcessSettings;
+    edits?: ImageEdits;
     callbacks?: ProcessCallbacks;
   }): Promise<ProcessedImageResult> {
-    const { id, file, detectedType, settings, callbacks } = params;
+    const { id, file, detectedType, settings, edits, callbacks } = params;
 
     if (this.aborted) {
       throw new Error('cancelled');
@@ -147,6 +149,7 @@ export class ImageWorkerPool {
           outputHeight: msg.outputHeight,
           resized: msg.resized,
           alreadyUnderTarget: msg.alreadyUnderTarget,
+          edited: msg.edited,
           metadataStripped: true,
           fromHeic: msg.fromHeic,
           targetReached: msg.targetReached,
@@ -168,6 +171,7 @@ export class ImageWorkerPool {
         sourceBitmap,
         detectedType,
         settings,
+        edits,
         originalBytes: file.size,
         rawFileName: file.name,
       };

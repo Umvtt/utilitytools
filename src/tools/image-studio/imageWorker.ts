@@ -1,6 +1,7 @@
 import { buildSafeOutputName } from '../../security/filenames';
 import { validateDimensions } from '../../security/validation';
 import { compressToTarget, resolveOutputFormat } from './engine';
+import { hasActiveEdits, renderEditedCanvas } from './transforms';
 import type { WorkerProcessRequest, WorkerResponseMessage } from './types';
 
 function post(msg: WorkerResponseMessage, transfer?: Transferable[]): void {
@@ -37,12 +38,30 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
       return;
     }
 
-    const originalWidth = bitmap.width;
-    const originalHeight = bitmap.height;
+    const rawOriginalWidth = bitmap.width;
+    const rawOriginalHeight = bitmap.height;
 
-    if (!validateDimensions(originalWidth, originalHeight)) {
+    if (!validateDimensions(rawOriginalWidth, rawOriginalHeight)) {
       post({ type: 'error', id: req.id, errorCode: 'dimensions_too_large' });
       return;
+    }
+
+    const edited = hasActiveEdits(req.edits);
+    let drawSource: CanvasImageSource = bitmap;
+    let workingWidth = rawOriginalWidth;
+    let workingHeight = rawOriginalHeight;
+
+    if (edited && req.edits) {
+      const editedCanvas = renderEditedCanvas(
+        bitmap,
+        rawOriginalWidth,
+        rawOriginalHeight,
+        req.edits,
+        (w, h) => new OffscreenCanvas(w, h)
+      );
+      drawSource = editedCanvas;
+      workingWidth = editedCanvas.width;
+      workingHeight = editedCanvas.height;
     }
 
     const outputFormat = resolveOutputFormat(req.settings.format, req.detectedType);
@@ -61,7 +80,7 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
       }
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(bitmap!, 0, 0, width, height);
+      ctx.drawImage(drawSource, 0, 0, width, height);
 
       // Re-encoding via OffscreenCanvas.convertToBlob produces a fresh file
       // with all EXIF, GPS, XMP, and IPTC metadata stripped.
@@ -75,12 +94,12 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
     let alreadyUnderTarget = false;
 
     if (req.settings.mode === 'resize' && req.settings.maxWidthPx && req.settings.maxWidthPx > 0) {
-      // Resize mode: keep proportions, never upscale beyond originalWidth
-      const targetW = Math.min(originalWidth, Math.max(1, Math.round(req.settings.maxWidthPx)));
+      // Resize mode: keep proportions, never upscale beyond workingWidth
+      const targetW = Math.min(workingWidth, Math.max(1, Math.round(req.settings.maxWidthPx)));
       const targetH =
-        targetW === originalWidth
-          ? originalHeight
-          : Math.max(1, Math.round((originalHeight * targetW) / originalWidth));
+        targetW === workingWidth
+          ? workingHeight
+          : Math.max(1, Math.round((workingHeight * targetW) / workingWidth));
 
       post({ type: 'progress', id: req.id, progress: 50 });
       const blob = await encodeAt(targetW, targetH, req.settings.quality);
@@ -99,12 +118,11 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
       alreadyUnderTarget = targetBytes !== null && targetBytes > 0 && req.originalBytes <= targetBytes;
 
       if (alreadyUnderTarget) {
-        let bestBlob = await encodeAt(originalWidth, originalHeight, Math.max(req.settings.quality, 0.9));
+        let bestBlob = await encodeAt(workingWidth, workingHeight, Math.max(req.settings.quality, 0.9));
         let bestQ = Math.max(req.settings.quality, 0.9);
         if (bestBlob.size > req.originalBytes && outputFormat !== 'image/png') {
-          // Try lower quality at original dimensions only (never resize already-small images)
           for (const q of [0.8, 0.65, 0.5, 0.35]) {
-            const cand = await encodeAt(originalWidth, originalHeight, q);
+            const cand = await encodeAt(workingWidth, workingHeight, q);
             if (cand.size < bestBlob.size) {
               bestBlob = cand;
               bestQ = q;
@@ -115,15 +133,15 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
         post({ type: 'progress', id: req.id, progress: 95 });
         outcome = {
           blob: bestBlob,
-          width: originalWidth,
-          height: originalHeight,
+          width: workingWidth,
+          height: workingHeight,
           quality: bestQ,
           targetReached: bestBlob.size <= targetBytes!,
         };
       } else {
         outcome = await compressToTarget({
-          originalWidth,
-          originalHeight,
+          originalWidth: workingWidth,
+          originalHeight: workingHeight,
           format: outputFormat,
           startQuality: req.settings.quality,
           targetBytes,
@@ -145,12 +163,13 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
         outputName,
         originalBytes: req.originalBytes,
         outputBytes: outBuffer.byteLength,
-        originalWidth,
-        originalHeight,
+        originalWidth: rawOriginalWidth,
+        originalHeight: rawOriginalHeight,
         outputWidth: outcome.width,
         outputHeight: outcome.height,
-        resized: outcome.width !== originalWidth || outcome.height !== originalHeight,
+        resized: outcome.width !== workingWidth || outcome.height !== workingHeight,
         alreadyUnderTarget,
+        edited,
         fromHeic: req.detectedType === 'image/heic',
         targetReached: outcome.targetReached,
         finalQuality: outcome.quality,

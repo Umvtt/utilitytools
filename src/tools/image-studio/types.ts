@@ -3,6 +3,26 @@ import type { DetectedImageType } from '../../security/validation';
 export type OutputFormat = 'image/jpeg' | 'image/png' | 'image/webp';
 export type FormatChoice = 'keep' | OutputFormat;
 export type StudioMode = 'target-size' | 'resize';
+export type RotationDegrees = 0 | 90 | 180 | 270;
+
+export interface NormalizedRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface BlurRegion extends NormalizedRect {
+  strength: number;
+}
+
+export interface ImageEdits {
+  rotation: RotationDegrees;
+  flipH: boolean;
+  flipV: boolean;
+  crop: NormalizedRect | null;
+  blurRegions: BlurRegion[];
+}
 
 export interface ImageProcessSettings {
   mode: StudioMode;
@@ -36,6 +56,7 @@ export interface ProcessedImageResult {
   outputHeight: number;
   resized: boolean;
   alreadyUnderTarget: boolean;
+  edited: boolean;
   metadataStripped: true;
   fromHeic: boolean;
   targetReached: boolean;
@@ -52,6 +73,7 @@ export interface QueueItem {
   originalBytes: number;
   originalWidth: number | null;
   originalHeight: number | null;
+  edits: ImageEdits;
   result: ProcessedImageResult | null;
   errorKey: string | null;
   previewUrl: string | null;
@@ -64,6 +86,7 @@ export interface WorkerProcessRequest {
   sourceBitmap?: ImageBitmap;
   detectedType: DetectedImageType;
   settings: ImageProcessSettings;
+  edits?: ImageEdits;
   originalBytes: number;
   rawFileName: string;
 }
@@ -88,6 +111,7 @@ export interface WorkerSuccessMessage {
   outputHeight: number;
   resized: boolean;
   alreadyUnderTarget: boolean;
+  edited: boolean;
   fromHeic: boolean;
   targetReached: boolean;
   finalQuality: number;
