@@ -39,6 +39,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ---
 
+## 3. IBM Plex Sans & IBM Plex Mono
+
+- **License:** SIL Open Font License 1.1 (OFL-1.1)
+- **Copyright:** Copyright © 2017–2026 IBM Corp.
+- **Source Code:** https://github.com/IBM/plex
+- Self-hosted in `public/fonts/` so the site loads zero external font resources.
+
+---
+
 ## Development & Build Tools (Not Bundled in Output)
 
 - `vite` (v8.4.3) — MIT License
