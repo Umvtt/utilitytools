@@ -108,12 +108,6 @@ function mountApp(): void {
   const controls = document.createElement('div');
   controls.className = 'topbar__controls';
 
-  const privacyPill = document.createElement('span');
-  privacyPill.className = 'privacy-pill';
-  const privacyIcon = createIcon('shield', 15);
-  const privacyLabel = document.createElement('span');
-  privacyPill.append(privacyIcon, privacyLabel);
-
   const langBtn = document.createElement('button');
   langBtn.type = 'button';
   langBtn.className = 'icon-btn';
@@ -127,7 +121,7 @@ function mountApp(): void {
   const themeIconSlot = document.createElement('span');
   themeBtn.appendChild(themeIconSlot);
 
-  controls.append(privacyPill, langBtn, themeBtn);
+  controls.append(langBtn, themeBtn);
   topbarInner.append(brand, controls);
   header.appendChild(topbarInner);
 
@@ -152,8 +146,6 @@ function mountApp(): void {
     skipLink.textContent = t.skipToContent;
     brandTitle.textContent = t.appName;
     brandTagline.textContent = t.appTagline;
-    privacyLabel.textContent = t.privacyBadge;
-    privacyPill.title = t.privacyTooltip;
     langText.textContent = locale === 'en' ? 'TR' : 'EN';
     langBtn.setAttribute('aria-label', t.langSwitchLabel);
     langBtn.title = t.langSwitchLabel;

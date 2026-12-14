@@ -294,9 +294,8 @@ export class ImageStudioView implements ToolboxTool {
     this.processBtn = document.createElement('button');
     this.processBtn.type = 'button';
     this.processBtn.className = 'btn btn--primary';
-    this.processBtn.appendChild(createIcon('sparkles', 17));
     this.processBtnLabel = document.createElement('span');
-    this.processBtn.appendChild(this.processBtnLabel);
+    this.processBtn.append(this.processBtnLabel, createIcon('arrowRight', 16));
     this.processBtn.addEventListener('click', () => void this.startProcessing());
 
     this.cancelBtn = document.createElement('button');
@@ -699,7 +698,7 @@ export class ImageStudioView implements ToolboxTool {
     this.metadataLabelEl.className = 'setting-label';
     const metadataCard = document.createElement('div');
     metadataCard.className = 'metadata-card';
-    metadataCard.appendChild(createIcon('shield', 16));
+    metadataCard.appendChild(createIcon('check', 15));
     this.metadataBadgeText = document.createElement('span');
     metadataCard.appendChild(this.metadataBadgeText);
     this.metadataHintEl = document.createElement('p');
