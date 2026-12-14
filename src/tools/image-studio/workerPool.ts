@@ -146,6 +146,7 @@ export class ImageWorkerPool {
           outputWidth: msg.outputWidth,
           outputHeight: msg.outputHeight,
           resized: msg.resized,
+          alreadyUnderTarget: msg.alreadyUnderTarget,
           metadataStripped: true,
           fromHeic: msg.fromHeic,
           targetReached: msg.targetReached,

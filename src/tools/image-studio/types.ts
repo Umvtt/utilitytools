@@ -2,13 +2,17 @@ import type { DetectedImageType } from '../../security/validation';
 
 export type OutputFormat = 'image/jpeg' | 'image/png' | 'image/webp';
 export type FormatChoice = 'keep' | OutputFormat;
+export type StudioMode = 'target-size' | 'resize';
 
 export interface ImageProcessSettings {
+  mode: StudioMode;
   format: FormatChoice;
-  /** Starting quality from 0.1 to 1.0 (used for JPG & WebP). */
+  /** Starting quality from 0.25 to 1.0 (used for JPG & WebP). */
   quality: number;
-  /** Optional target file size in bytes. Null means no target-size limit. */
+  /** Optional target file size in bytes (used in 'target-size' mode). Null = no limit. */
   targetBytes: number | null;
+  /** Optional max width in pixels (used in 'resize' mode, never upscales). */
+  maxWidthPx: number | null;
 }
 
 export type QueueItemStatus =
@@ -31,6 +35,7 @@ export interface ProcessedImageResult {
   outputWidth: number;
   outputHeight: number;
   resized: boolean;
+  alreadyUnderTarget: boolean;
   metadataStripped: true;
   fromHeic: boolean;
   targetReached: boolean;
@@ -45,6 +50,8 @@ export interface QueueItem {
   status: QueueItemStatus;
   progress: number; // 0..100
   originalBytes: number;
+  originalWidth: number | null;
+  originalHeight: number | null;
   result: ProcessedImageResult | null;
   errorKey: string | null;
   previewUrl: string | null;
@@ -80,6 +87,7 @@ export interface WorkerSuccessMessage {
   outputWidth: number;
   outputHeight: number;
   resized: boolean;
+  alreadyUnderTarget: boolean;
   fromHeic: boolean;
   targetReached: boolean;
   finalQuality: number;

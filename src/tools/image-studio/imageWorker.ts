@@ -48,38 +48,92 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
     const outputFormat = resolveOutputFormat(req.settings.format, req.detectedType);
     const outputName = buildSafeOutputName(req.rawFileName, outputFormat);
 
-    const outcome = await compressToTarget({
-      originalWidth,
-      originalHeight,
-      format: outputFormat,
-      startQuality: req.settings.quality,
-      targetBytes: req.settings.targetBytes,
-      onProgress: (pct) => {
-        post({ type: 'progress', id: req.id, progress: Math.min(95, pct) });
-      },
-      encode: async (width, height, quality) => {
-        const canvas = new OffscreenCanvas(width, height);
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          throw new Error('unknown');
-        }
-        // Fill white behind transparent regions when exporting to JPEG
-        if (outputFormat === 'image/jpeg') {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, width, height);
-        }
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(bitmap!, 0, 0, width, height);
+    const encodeAt = async (width: number, height: number, quality: number): Promise<Blob> => {
+      const canvas = new OffscreenCanvas(width, height);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('unknown');
+      }
+      // Fill white behind transparent regions when exporting to JPEG
+      if (outputFormat === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bitmap!, 0, 0, width, height);
 
-        // Re-encoding via OffscreenCanvas.convertToBlob produces a fresh file
-        // with all EXIF, GPS, XMP, and IPTC metadata stripped.
-        return await canvas.convertToBlob({
-          type: outputFormat,
-          quality: outputFormat === 'image/png' ? undefined : quality,
+      // Re-encoding via OffscreenCanvas.convertToBlob produces a fresh file
+      // with all EXIF, GPS, XMP, and IPTC metadata stripped.
+      return await canvas.convertToBlob({
+        type: outputFormat,
+        quality: outputFormat === 'image/png' ? undefined : quality,
+      });
+    };
+
+    let outcome;
+    let alreadyUnderTarget = false;
+
+    if (req.settings.mode === 'resize' && req.settings.maxWidthPx && req.settings.maxWidthPx > 0) {
+      // Resize mode: keep proportions, never upscale beyond originalWidth
+      const targetW = Math.min(originalWidth, Math.max(1, Math.round(req.settings.maxWidthPx)));
+      const targetH =
+        targetW === originalWidth
+          ? originalHeight
+          : Math.max(1, Math.round((originalHeight * targetW) / originalWidth));
+
+      post({ type: 'progress', id: req.id, progress: 50 });
+      const blob = await encodeAt(targetW, targetH, req.settings.quality);
+      post({ type: 'progress', id: req.id, progress: 95 });
+      outcome = {
+        blob,
+        width: targetW,
+        height: targetH,
+        quality: req.settings.quality,
+        targetReached: true,
+      };
+    } else {
+      // Target-size mode: if file is already under targetBytes, strip metadata gently
+      // without enlarging the file or needlessly shrinking dimensions.
+      const targetBytes = req.settings.targetBytes;
+      alreadyUnderTarget = targetBytes !== null && targetBytes > 0 && req.originalBytes <= targetBytes;
+
+      if (alreadyUnderTarget) {
+        let bestBlob = await encodeAt(originalWidth, originalHeight, Math.max(req.settings.quality, 0.9));
+        let bestQ = Math.max(req.settings.quality, 0.9);
+        if (bestBlob.size > req.originalBytes && outputFormat !== 'image/png') {
+          // Try lower quality at original dimensions only (never resize already-small images)
+          for (const q of [0.8, 0.65, 0.5, 0.35]) {
+            const cand = await encodeAt(originalWidth, originalHeight, q);
+            if (cand.size < bestBlob.size) {
+              bestBlob = cand;
+              bestQ = q;
+            }
+            if (bestBlob.size <= req.originalBytes) break;
+          }
+        }
+        post({ type: 'progress', id: req.id, progress: 95 });
+        outcome = {
+          blob: bestBlob,
+          width: originalWidth,
+          height: originalHeight,
+          quality: bestQ,
+          targetReached: bestBlob.size <= targetBytes!,
+        };
+      } else {
+        outcome = await compressToTarget({
+          originalWidth,
+          originalHeight,
+          format: outputFormat,
+          startQuality: req.settings.quality,
+          targetBytes,
+          onProgress: (pct) => {
+            post({ type: 'progress', id: req.id, progress: Math.min(95, pct) });
+          },
+          encode: encodeAt,
         });
-      },
-    });
+      }
+    }
 
     const outBuffer = await outcome.blob.arrayBuffer();
     post(
@@ -96,6 +150,7 @@ self.onmessage = async (event: MessageEvent<WorkerProcessRequest>) => {
         outputWidth: outcome.width,
         outputHeight: outcome.height,
         resized: outcome.width !== originalWidth || outcome.height !== originalHeight,
+        alreadyUnderTarget,
         fromHeic: req.detectedType === 'image/heic',
         targetReached: outcome.targetReached,
         finalQuality: outcome.quality,
