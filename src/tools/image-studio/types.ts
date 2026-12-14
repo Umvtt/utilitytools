@@ -17,6 +17,7 @@ export type PrivacyMode = 'blackout' | 'blur';
 export interface BlurRegion extends NormalizedRect {
   mode: PrivacyMode;
   strength: number;
+  labelText?: boolean;
 }
 
 export interface ImageEdits {

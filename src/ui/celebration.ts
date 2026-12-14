@@ -13,7 +13,7 @@ interface Particle {
   maxLife: number;
 }
 
-const COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
+const COLORS = ['#d9411e', '#f06444', '#146c43', '#161615', '#9a5404'];
 
 /**
  * Fires a brief, lightweight, non-blocking confetti burst when a batch completes.
