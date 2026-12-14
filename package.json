@@ -1,0 +1,25 @@
+{
+  "name": "file-toolbox",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Privacy-first everyday file tools that run 100% in your browser.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --base /utilitytools/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "heic-to": "1.6.7"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}
