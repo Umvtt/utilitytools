@@ -33,7 +33,18 @@ export type IconName =
   | 'compress'
   | 'convert'
   | 'redact'
-  | 'metadataOff';
+  | 'metadataOff'
+  | 'filePdf'
+  | 'merge'
+  | 'split'
+  | 'layers'
+  | 'pen'
+  | 'scan'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'eye'
+  | 'arrowUp'
+  | 'arrowDown';
 
 const ICON_PATHS: Record<IconName, string[]> = {
   toolbox: [
@@ -106,6 +117,17 @@ const ICON_PATHS: Record<IconName, string[]> = {
   convert: ['m17 3 4 4-4 4', 'M3 7h18', 'm7 21-4-4 4-4', 'M21 17H3'],
   redact: ['M3 5h18v14H3z', 'M7 10h10v4H7z'],
   metadataOff: ['M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z', 'm4 4 16 16'],
+  filePdf: ['M6 2h8l5 5v15H6z', 'M14 2v5h5', 'M9 13h6', 'M9 17h4'],
+  merge: ['M8 6H4v12h4', 'M16 6h4v12h-4', 'M12 4v16', 'm9 9 3 3-3 3', 'm15 9-3 3 3 3'],
+  split: ['M4 12h6', 'M14 12h6', 'M12 3v18', 'm7 9-3 3 3 3', 'm17 9 3 3-3 3'],
+  layers: ['m12 3 9 4.5-9 4.5-9-4.5Z', 'm3 12 9 4.5 9-4.5', 'm3 16.5 9 4.5 9-4.5'],
+  pen: ['M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z', 'm15 5 4 4'],
+  scan: ['M4 8V4h4', 'M16 4h4v4', 'M20 16v4h-4', 'M8 20H4v-4', 'M5 12h14'],
+  zoomIn: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z', 'm20 20-3.5-3.5', 'M11 8v6', 'M8 11h6'],
+  zoomOut: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z', 'm20 20-3.5-3.5', 'M8 11h6'],
+  eye: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
+  arrowUp: ['M12 19V5', 'm6 11 6-6 6 6'],
+  arrowDown: ['M12 5v14', 'm6 13 6 6 6-6'],
 };
 
 export function createIcon(name: IconName, size = 18): SVGSVGElement {

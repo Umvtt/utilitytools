@@ -153,12 +153,14 @@ export class WorkspaceStore {
   private listeners = new Set<() => void>();
 
   constructor() {
-    window.addEventListener('beforeunload', (e) => {
-      if (this.files.length > 0 && (this.steps.length > 0 || this.hasAnyRedactions())) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeunload', (e) => {
+        if (this.files.length > 0 && (this.steps.length > 0 || this.hasAnyRedactions())) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+    }
   }
 
   public subscribe(fn: () => void): () => void {
@@ -483,3 +485,5 @@ export class WorkspaceStore {
     this.notify();
   }
 }
+
+export const store = new WorkspaceStore();

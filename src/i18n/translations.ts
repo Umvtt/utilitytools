@@ -139,7 +139,108 @@ export interface Translations {
   errHeicFailed: string;
   errTargetUnreachable: string;
   errUnknown: string;
+  errNotPdf: string;
+  errPdfEncrypted: string;
+
+  // Tool groups
+  groupImages: string;
+  groupPdf: string;
+  homeChooseBtn: string;
+
+  // Stage 1 PDF Tools
+  toolPdfViewName: string;
+  toolPdfViewDesc: string;
+  toolPdfMergeName: string;
+  toolPdfMergeDesc: string;
+  toolPdfSplitName: string;
+  toolPdfSplitDesc: string;
+  toolPdfOrganizeName: string;
+  toolPdfOrganizeDesc: string;
+  toolImagesToPdfName: string;
+  toolImagesToPdfDesc: string;
+  toolPdfToImagesName: string;
+  toolPdfToImagesDesc: string;
+  toolPdfCompressName: string;
+  toolPdfCompressDesc: string;
+  toolPdfRedactName: string;
+  toolPdfRedactDesc: string;
+  toolPdfSignName: string;
+  toolPdfSignDesc: string;
+  toolScanToPdfName: string;
+  toolScanToPdfDesc: string;
+
+  // PDF Workspace UI
+  pdfPageWord: string;
+  pdfPagesWord: string;
+  pdfPrevPage: string;
+  pdfNextPage: string;
+  pdfDownloadBtn: string;
+  pdfDropTitle: string;
+  pdfAddMore: string;
+  pdfDropSub: string;
+  pdfChooseBtn: string;
+  pdfEmptyHint: string;
+  pdfViewSafeNote: string;
+  pdfSearchPlaceholder: string;
+  pdfSearchNext: string;
+  pdfMergeBtn: string;
+  pdfMergeNeedTwo: string;
+  pdfMergedDone: string;
+  pdfSplitRangeLabel: string;
+  pdfSplitExtractBtn: string;
+  pdfSplitInvalidRange: string;
+  pdfSplitEveryLabel: string;
+  pdfSplitZipBtn: string;
+  pdfSplitDone: string;
+  pdfOrganizeApply: string;
+  pdfUpdatedDone: string;
+  pdfUseLoadedImages: string;
+  pdfSizeFit: string;
+  pdfMarginNone: string;
+  pdfMarginSmall: string;
+  pdfMarginNormal: string;
+  pdfCreateBtn: string;
+  pdfCreatedDone: string;
+  pdfAllPages: string;
+  pdfExportImagesBtn: string;
+  pdfSendToImageTools: string;
+  pdfCompressBalanced: string;
+  pdfCompressSmall: string;
+  pdfCompressSmallest: string;
+  pdfCompressHint: string;
+  pdfCompressBtn: string;
+  pdfCompressAlreadySmall: string;
+  pdfCompressedDone: string;
+  pdfRedactNotice: string;
+  pdfRedactFlattenAll: string;
+  pdfRedactHint: string;
+  pdfRedactApply: string;
+  pdfRedactedDone: string;
+  pdfSignDraw: string;
+  pdfSignType: string;
+  pdfSignUpload: string;
+  pdfSignInkBlack: string;
+  pdfSignInkBlue: string;
+  pdfSignInkRed: string;
+  pdfSignClearPad: string;
+  pdfSignTypePlaceholder: string;
+  pdfSignPlaceBtn: string;
+  pdfSignSize: string;
+  pdfSignHint: string;
+  pdfSignApply: string;
+  pdfSignedDone: string;
+  scanAddPhotos: string;
+  scanFilterClean: string;
+  scanFilterBw: string;
+  scanFilterGray: string;
+  scanFilterOriginal: string;
+  scanPreviewBtn: string;
+  scanResetCorners: string;
+  scanHint: string;
+  scanBuildPdf: string;
 }
+
+export type Language = Locale;
 
 export const translations: Record<Locale, Translations> = {
   en: {
@@ -151,13 +252,13 @@ export const translations: Record<Locale, Translations> = {
     footerNote: 'Runs in your browser. Files stay on your device.',
 
     homeTitle: 'What do you need to do?',
-    homeSub: 'Pick a tool below, or drop images first to see what fits.',
-    homeSearchPlaceholder: 'Search tools (compress, redact, crop…)',
+    homeSub: 'Pick a tool below, or drop images or PDFs first to see what fits.',
+    homeSearchPlaceholder: 'Search tools (compress, PDF, redact, sign…)',
     homeNoMatch: 'No tools match that search.',
-    homeDropTitle: 'Drop images here',
-    homeDropSub: 'JPG, PNG, WebP, or iPhone HEIC. Up to 50 MB each.',
+    homeDropTitle: 'Drop images or PDFs here',
+    homeDropSub: 'JPG, PNG, WebP, HEIC (up to 50 MB) or PDF (up to 100 MB).',
     homeDropLoaded: 'loaded — pick a highlighted tool above.',
-    homeDropButton: 'Choose images',
+    homeDropButton: 'Choose files',
     homeSuggestedNote: 'Suggested',
 
     toolCompressName: 'Compress',
@@ -270,6 +371,103 @@ export const translations: Record<Locale, Translations> = {
     errHeicFailed: 'Could not decode this HEIC photo.',
     errTargetUnreachable: 'Could not reach target size cleanly. Kept smallest usable result.',
     errUnknown: 'Processing failed. Try again.',
+    errNotPdf: 'Not a valid PDF file (or over the 100 MB / 500 page limit).',
+    errPdfEncrypted: 'This PDF is password-protected. Unlock it before opening.',
+
+    groupImages: 'Images',
+    groupPdf: 'PDF',
+    homeChooseBtn: 'Choose images',
+
+    toolPdfViewName: 'View PDF',
+    toolPdfViewDesc: 'Read pages with zoom, search, and thumbnails. Scripts disabled.',
+    toolPdfMergeName: 'Merge PDFs',
+    toolPdfMergeDesc: 'Combine several PDF files into one in any order.',
+    toolPdfSplitName: 'Split PDF',
+    toolPdfSplitDesc: 'Extract page ranges or split pages into separate PDFs.',
+    toolPdfOrganizeName: 'Organize pages',
+    toolPdfOrganizeDesc: 'Reorder, rotate 90°, or delete pages.',
+    toolImagesToPdfName: 'Images to PDF',
+    toolImagesToPdfDesc: 'Combine JPG, PNG, WebP, or HEIC images into a PDF.',
+    toolPdfToImagesName: 'PDF to images',
+    toolPdfToImagesDesc: 'Export PDF pages as JPG, PNG, or WebP.',
+    toolPdfCompressName: 'Compress PDF',
+    toolPdfCompressDesc: 'Shrink PDF file size by lowering page resolution.',
+    toolPdfRedactName: 'Redact PDF',
+    toolPdfRedactDesc: 'Permanently remove hidden text and areas under black boxes.',
+    toolPdfSignName: 'Sign PDF',
+    toolPdfSignDesc: 'Draw, type, or upload a signature and place it on any page.',
+    toolScanToPdfName: 'Scan to PDF',
+    toolScanToPdfDesc: 'Straighten and clean up photos of pages into a crisp PDF.',
+
+    pdfPageWord: 'Page',
+    pdfPagesWord: 'pages',
+    pdfPrevPage: 'Previous page',
+    pdfNextPage: 'Next page',
+    pdfDownloadBtn: 'Download PDF',
+    pdfDropTitle: 'Drop PDF files here',
+    pdfAddMore: 'Add more PDFs',
+    pdfDropSub: 'Up to 100 MB and 500 pages per PDF. Runs in your browser.',
+    pdfChooseBtn: 'Choose PDF',
+    pdfEmptyHint: 'Drop a PDF below to get started.',
+    pdfViewSafeNote: 'PDF scripts and external links are turned off for safety.',
+    pdfSearchPlaceholder: 'Search text…',
+    pdfSearchNext: 'Next match',
+    pdfMergeBtn: 'Merge PDFs',
+    pdfMergeNeedTwo: 'Add at least 2 PDF files to merge.',
+    pdfMergedDone: 'PDFs merged. Ready to download or continue.',
+    pdfSplitRangeLabel: 'Pages to extract (e.g. 1-3, 5)',
+    pdfSplitExtractBtn: 'Extract pages',
+    pdfSplitInvalidRange: 'Enter valid page numbers within range.',
+    pdfSplitEveryLabel: 'Split every N pages into ZIP:',
+    pdfSplitZipBtn: 'Split & download ZIP',
+    pdfSplitDone: 'Pages extracted into a new PDF.',
+    pdfOrganizeApply: 'Apply page changes',
+    pdfUpdatedDone: 'PDF updated. Ready to download or continue.',
+    pdfUseLoadedImages: 'Use loaded images',
+    pdfSizeFit: 'Fit to image',
+    pdfMarginNone: 'No margin',
+    pdfMarginSmall: 'Small margin',
+    pdfMarginNormal: 'Normal margin',
+    pdfCreateBtn: 'Create PDF',
+    pdfCreatedDone: 'PDF created. Ready to download or open in another PDF tool.',
+    pdfAllPages: 'All pages',
+    pdfExportImagesBtn: 'Export images',
+    pdfSendToImageTools: 'Send to Image tools',
+    pdfCompressBalanced: 'Balanced (150 DPI)',
+    pdfCompressSmall: 'Small (120 DPI)',
+    pdfCompressSmallest: 'Smallest (96 DPI)',
+    pdfCompressHint: 'Re-encodes pages at lower resolution and strips metadata.',
+    pdfCompressBtn: 'Compress PDF',
+    pdfCompressAlreadySmall: 'Output was not smaller — kept original PDF',
+    pdfCompressedDone: 'PDF compressed. Ready to download.',
+    pdfRedactNotice:
+      'Redacted pages become images, so their text can no longer be searched or copied. This guarantees no hidden text remains under the black boxes. Metadata is also stripped.',
+    pdfRedactFlattenAll: 'Convert unredacted pages to images too',
+    pdfRedactHint: 'Drag to draw a black redaction box. Click a box to move, resize, or press Delete to remove.',
+    pdfRedactApply: 'Apply permanent redaction',
+    pdfRedactedDone: 'PDF redacted and metadata stripped. Ready to download.',
+    pdfSignDraw: 'Draw',
+    pdfSignType: 'Type',
+    pdfSignUpload: 'Upload',
+    pdfSignInkBlack: 'Black',
+    pdfSignInkBlue: 'Navy',
+    pdfSignInkRed: 'Red',
+    pdfSignClearPad: 'Clear pad',
+    pdfSignTypePlaceholder: 'Type your name…',
+    pdfSignPlaceBtn: 'Place on page',
+    pdfSignSize: 'Signature size',
+    pdfSignHint: 'Create a signature above, click "Place on page", then drag it into position.',
+    pdfSignApply: 'Apply signature',
+    pdfSignedDone: 'Signature applied. Ready to download.',
+    scanAddPhotos: 'Add page photos',
+    scanFilterClean: 'Clean document',
+    scanFilterBw: 'Black & white',
+    scanFilterGray: 'Grayscale',
+    scanFilterOriginal: 'Original',
+    scanPreviewBtn: 'Preview',
+    scanResetCorners: 'Reset corners',
+    scanHint: 'Drag the 4 orange corner handles to the page edges, pick a filter, then build the PDF.',
+    scanBuildPdf: 'Build scanned PDF',
   },
   tr: {
     appName: 'File Toolbox',
@@ -280,13 +478,13 @@ export const translations: Record<Locale, Translations> = {
     footerNote: 'Tarayıcınızda çalışır. Dosyalar cihazınızdan çıkmaz.',
 
     homeTitle: 'Ne yapmak istiyorsunuz?',
-    homeSub: 'Aşağıdan bir araç seçin veya önce görselleri bırakın.',
-    homeSearchPlaceholder: 'Araç ara (sıkıştır, kapat, kırp…)',
+    homeSub: 'Aşağıdan bir araç seçin veya önce görsel ya da PDF bırakın.',
+    homeSearchPlaceholder: 'Araç ara (sıkıştır, PDF, karart, imzala…)',
     homeNoMatch: 'Eşleşen araç yok.',
-    homeDropTitle: 'Görselleri buraya bırakın',
-    homeDropSub: 'JPG, PNG, WebP veya iPhone HEIC. Dosya başı en fazla 50 MB.',
+    homeDropTitle: 'Görsel veya PDF bırakın',
+    homeDropSub: 'JPG, PNG, WebP, HEIC (50 MB) veya PDF (100 MB).',
     homeDropLoaded: 'yüklendi — yukarıdan vurgulanan bir araç seçin.',
-    homeDropButton: 'Görsel seç',
+    homeDropButton: 'Dosya seç',
     homeSuggestedNote: 'Önerilen',
 
     toolCompressName: 'Sıkıştır',
@@ -399,8 +597,109 @@ export const translations: Record<Locale, Translations> = {
     errHeicFailed: 'Bu HEIC fotoğrafı çözülemedi.',
     errTargetUnreachable: 'Hedef boyuta inilemedi. En küçük kullanılabilir sonuç korundu.',
     errUnknown: 'İşlem başarısız oldu. Tekrar deneyin.',
+    errNotPdf: 'Geçerli bir PDF değil (veya 100 MB / 500 sayfa sınırını aşıyor).',
+    errPdfEncrypted: 'Bu PDF şifre korumalı. Açmadan önce şifresini kaldırın.',
+
+    groupImages: 'Görseller',
+    groupPdf: 'PDF',
+    homeChooseBtn: 'Görsel seç',
+
+    toolPdfViewName: 'PDF görüntüle',
+    toolPdfViewDesc: 'Yakınlaştırma, arama ve küçük resimlerle okuyun. Betikler kapalı.',
+    toolPdfMergeName: 'PDF birleştir',
+    toolPdfMergeDesc: 'Birden fazla PDF dosyasını istediğiniz sırada birleştirin.',
+    toolPdfSplitName: 'PDF böl',
+    toolPdfSplitDesc: 'Sayfa aralıklarını çıkarın veya ayrı PDF’lere bölün.',
+    toolPdfOrganizeName: 'Sayfaları düzenle',
+    toolPdfOrganizeDesc: 'Sayfaları sıralayın, 90° döndürün veya silin.',
+    toolImagesToPdfName: 'Görsellerden PDF',
+    toolImagesToPdfDesc: 'JPG, PNG, WebP veya HEIC görsellerini PDF yapın.',
+    toolPdfToImagesName: 'PDF’den görsele',
+    toolPdfToImagesDesc: 'PDF sayfalarını JPG, PNG veya WebP olarak dışa aktarın.',
+    toolPdfCompressName: 'PDF sıkıştır',
+    toolPdfCompressDesc: 'Sayfa çözünürlüğünü düşürerek PDF boyutunu küçültün.',
+    toolPdfRedactName: 'PDF karart',
+    toolPdfRedactDesc: 'Siyah kutuların altındaki metin ve içeriği kalıcı olarak silin.',
+    toolPdfSignName: 'PDF imzala',
+    toolPdfSignDesc: 'İmza çizin, yazın veya yükleyin ve sayfaya yerleştirin.',
+    toolScanToPdfName: 'Belge tara (PDF)',
+    toolScanToPdfDesc: 'Sayfa fotoğraflarını düzleştirip temiz bir PDF yapın.',
+
+    pdfPageWord: 'Sayfa',
+    pdfPagesWord: 'sayfa',
+    pdfPrevPage: 'Önceki sayfa',
+    pdfNextPage: 'Sonraki sayfa',
+    pdfDownloadBtn: 'PDF indir',
+    pdfDropTitle: 'PDF dosyalarını buraya bırakın',
+    pdfAddMore: 'Daha fazla PDF ekle',
+    pdfDropSub: 'PDF başı en fazla 100 MB ve 500 sayfa. Tarayıcınızda çalışır.',
+    pdfChooseBtn: 'PDF seç',
+    pdfEmptyHint: 'Başlamak için aşağıya bir PDF bırakın.',
+    pdfViewSafeNote: 'Güvenlik için PDF içi betikler ve dış bağlantılar kapalıdır.',
+    pdfSearchPlaceholder: 'Metin ara…',
+    pdfSearchNext: 'Sonraki',
+    pdfMergeBtn: 'PDF’leri birleştir',
+    pdfMergeNeedTwo: 'Birleştirmek için en az 2 PDF ekleyin.',
+    pdfMergedDone: 'PDF’ler birleştirildi. İndirebilir veya devam edebilirsiniz.',
+    pdfSplitRangeLabel: 'Çıkarılacak sayfalar (örn. 1-3, 5)',
+    pdfSplitExtractBtn: 'Sayfaları çıkar',
+    pdfSplitInvalidRange: 'Geçerli sayfa numaraları girin.',
+    pdfSplitEveryLabel: 'Her N sayfada bir ZIP olarak böl:',
+    pdfSplitZipBtn: 'Böl ve ZIP indir',
+    pdfSplitDone: 'Seçilen sayfalar yeni PDF olarak çıkarıldı.',
+    pdfOrganizeApply: 'Değişiklikleri uygula',
+    pdfUpdatedDone: 'PDF güncellendi. İndirebilir veya devam edebilirsiniz.',
+    pdfUseLoadedImages: 'Yüklü görselleri kullan',
+    pdfSizeFit: 'Görsele sığdır',
+    pdfMarginNone: 'Kenar boşluğu yok',
+    pdfMarginSmall: 'Küçük boşluk',
+    pdfMarginNormal: 'Normal boşluk',
+    pdfCreateBtn: 'PDF oluştur',
+    pdfCreatedDone: 'PDF oluşturuldu. İndirebilir veya başka bir PDF aracında açabilirsiniz.',
+    pdfAllPages: 'Tüm sayfalar',
+    pdfExportImagesBtn: 'Görselleri dışa aktar',
+    pdfSendToImageTools: 'Görsel araçlarına gönder',
+    pdfCompressBalanced: 'Dengeli (150 DPI)',
+    pdfCompressSmall: 'Küçük (120 DPI)',
+    pdfCompressSmallest: 'En küçük (96 DPI)',
+    pdfCompressHint: 'Sayfaları daha düşük çözünürlükte yeniden kodlar ve üst verileri siler.',
+    pdfCompressBtn: 'PDF sıkıştır',
+    pdfCompressAlreadySmall: 'Çıktı daha küçük olmadı — orijinal PDF korundu',
+    pdfCompressedDone: 'PDF sıkıştırıldı. İndirmeye hazır.',
+    pdfRedactNotice:
+      'Karartılan sayfalar görsele dönüştürülür; bu yüzden bu sayfalardaki metinler artık aranamaz veya kopyalanamaz. Böylece siyah kutuların altında gizli metin kalmadığı garanti edilir. Üst veriler de silinir.',
+    pdfRedactFlattenAll: 'Karartılmayan sayfaları da görsele dönüştür',
+    pdfRedactHint: 'Siyah karartma kutusu çizmek için sürükleyin. Taşımak, boyutlandırmak veya Delete ile silmek için kutuya tıklayın.',
+    pdfRedactApply: 'Kalıcı karartmayı uygula',
+    pdfRedactedDone: 'PDF karartıldı ve üst veriler silindi. İndirmeye hazır.',
+    pdfSignDraw: 'Çiz',
+    pdfSignType: 'Yaz',
+    pdfSignUpload: 'Yükle',
+    pdfSignInkBlack: 'Siyah',
+    pdfSignInkBlue: 'Lacivert',
+    pdfSignInkRed: 'Kırmızı',
+    pdfSignClearPad: 'Temizle',
+    pdfSignTypePlaceholder: 'Adınızı yazın…',
+    pdfSignPlaceBtn: 'Sayfaya ekle',
+    pdfSignSize: 'İmza boyutu',
+    pdfSignHint: 'Yukarıda imza oluşturun, "Sayfaya ekle"ye basın ve konuma sürükleyin.',
+    pdfSignApply: 'İmzayı uygula',
+    pdfSignedDone: 'İmza uygulandı. İndirmeye hazır.',
+    scanAddPhotos: 'Sayfa fotoğrafı ekle',
+    scanFilterClean: 'Temiz belge',
+    scanFilterBw: 'Siyah beyaz',
+    scanFilterGray: 'Gri tonlama',
+    scanFilterOriginal: 'Orijinal',
+    scanPreviewBtn: 'Önizle',
+    scanResetCorners: 'Köşeleri sıfırla',
+    scanHint: '4 turuncu köşe tutamacını sayfa kenarlarına sürükleyin, filtre seçin ve PDF oluşturun.',
+    scanBuildPdf: 'Taranmış PDF oluştur',
   },
 };
+
+export function getTranslations(locale: Locale): Translations {
+  return translations[locale];
+}
 
 export function detectInitialLocale(): Locale {
   try {

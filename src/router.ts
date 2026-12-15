@@ -1,5 +1,4 @@
-export type ToolRouteId =
-  | 'home'
+export type ImageToolRouteId =
   | 'compress'
   | 'convert'
   | 'resize'
@@ -7,14 +6,46 @@ export type ToolRouteId =
   | 'redact'
   | 'metadata';
 
-export const VALID_TOOL_ROUTES = new Set<ToolRouteId>([
-  'home',
+export type PdfToolRouteId =
+  | 'pdf-view'
+  | 'pdf-merge'
+  | 'pdf-split'
+  | 'pdf-organize'
+  | 'images-to-pdf'
+  | 'pdf-to-images'
+  | 'pdf-compress'
+  | 'pdf-redact'
+  | 'pdf-sign'
+  | 'scan-to-pdf';
+
+export type ToolRouteId = 'home' | ImageToolRouteId | PdfToolRouteId;
+
+export const IMAGE_TOOL_ROUTES = new Set<ToolRouteId>([
   'compress',
   'convert',
   'resize',
   'crop',
   'redact',
   'metadata',
+]);
+
+export const PDF_TOOL_ROUTES = new Set<ToolRouteId>([
+  'pdf-view',
+  'pdf-merge',
+  'pdf-split',
+  'pdf-organize',
+  'images-to-pdf',
+  'pdf-to-images',
+  'pdf-compress',
+  'pdf-redact',
+  'pdf-sign',
+  'scan-to-pdf',
+]);
+
+export const VALID_TOOL_ROUTES = new Set<ToolRouteId>([
+  'home',
+  ...IMAGE_TOOL_ROUTES,
+  ...PDF_TOOL_ROUTES,
 ]);
 
 export function parseHashRoute(hash: string): ToolRouteId {

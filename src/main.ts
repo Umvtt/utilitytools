@@ -9,8 +9,9 @@ import {
   translations,
   type Locale,
 } from './i18n/translations';
-import { HashRouter, type ToolRouteId } from './router';
-import { WorkspaceStore } from './state/workspace';
+import { HashRouter, PDF_TOOL_ROUTES, type PdfToolRouteId, type ToolRouteId } from './router';
+import { store } from './state/workspace';
+import { pdfStore } from './state/pdfWorkspace';
 import { createIcon } from './ui/icons';
 import { ToastManager } from './ui/toast';
 import { mountHomeView } from './views/HomeView';
@@ -47,8 +48,14 @@ function mountApp(): void {
   document.documentElement.lang = locale;
 
   const router = new HashRouter();
-  const store = new WorkspaceStore();
   const toast = new ToastManager();
+
+  window.addEventListener('beforeunload', (e) => {
+    if (pdfStore.hasUnsavedWork) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 
   const shell = document.createElement('div');
   shell.className = 'app-shell';
@@ -106,10 +113,12 @@ function mountApp(): void {
   root.appendChild(shell);
 
   let unmountView: (() => void) | null = null;
+  let routeToken = 0;
 
   const renderRoute = (route: ToolRouteId) => {
     unmountView?.();
     unmountView = null;
+    const myToken = ++routeToken;
 
     if (route === 'home') {
       unmountView = mountHomeView({
@@ -119,10 +128,25 @@ function mountApp(): void {
         toast,
         onSelectTool: (r) => router.navigate(r),
       });
+    } else if (PDF_TOOL_ROUTES.has(route)) {
+      const loading = document.createElement('p');
+      loading.className = 'field-hint';
+      loading.textContent = translations[locale].statusProcessing;
+      main.replaceChildren(loading);
+
+      void import('./views/pdf/PdfWorkspaceView').then(({ mountPdfWorkspaceView }) => {
+        if (myToken !== routeToken) return;
+        unmountView = mountPdfWorkspaceView(
+          main,
+          route as PdfToolRouteId,
+          locale,
+          (r) => router.navigate(r)
+        );
+      });
     } else {
       unmountView = mountToolWorkspaceView({
         container: main,
-        toolId: route,
+        toolId: route as import('./router').ImageToolRouteId,
         locale,
         store,
         toast,
