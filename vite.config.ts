@@ -14,6 +14,12 @@ export default defineConfig({
           if (id.includes('node_modules/fflate')) {
             return 'zip-packager';
           }
+          if (id.includes('node_modules/pdf-lib') || id.includes('node_modules/@pdf-lib') || id.includes('node_modules/pako')) {
+            return 'pdf-editor';
+          }
+          if (id.includes('node_modules/pdfjs-dist')) {
+            return 'pdf-renderer';
+          }
         },
       },
     },
