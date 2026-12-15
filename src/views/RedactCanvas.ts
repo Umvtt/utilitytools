@@ -1,5 +1,6 @@
 import { translations, type Locale } from '../i18n/translations';
 import type { WorkspaceFile } from '../state/workspace';
+import { createCustomCheckbox } from '../ui/controls';
 import { decodeHeicToBitmap } from '../tools/image-studio/heic';
 import {
   MIN_BLUR_STRENGTH,
@@ -171,31 +172,27 @@ export class RedactCanvasEditor {
     controls.append(modeGroup, actionGroup);
 
     // Optional "REDACTED FOR PRIVACY" toggle (off by default)
-    this.labelToggleWrap = document.createElement('label');
-    this.labelToggleWrap.className = 'check-toggle';
-    this.labelToggleInput = document.createElement('input');
-    this.labelToggleInput.type = 'checkbox';
-    this.labelToggleInput.checked = this.labelTextEnabled;
-    this.labelToggleInput.addEventListener('change', () => {
-      this.labelTextEnabled = this.labelToggleInput.checked;
-      // Also apply to selected blackout box if one is selected
-      if (this.selectedIdx !== null) {
-        const reg = this.item.redactRegions[this.selectedIdx];
-        if (reg && reg.mode === 'blackout') {
-          reg.labelText = this.labelTextEnabled;
+    const labelToggle = createCustomCheckbox({
+      label: t.redactLabelToggle,
+      checked: this.labelTextEnabled,
+      onChange: (checked) => {
+        this.labelTextEnabled = checked;
+        if (this.selectedIdx !== null) {
+          const reg = this.item.redactRegions[this.selectedIdx];
+          if (reg && reg.mode === 'blackout') {
+            reg.labelText = this.labelTextEnabled;
+          }
+        } else {
+          for (const r of this.item.redactRegions) {
+            if (r.mode === 'blackout') r.labelText = this.labelTextEnabled;
+          }
         }
-      } else {
-        // Apply toggle to existing blackout boxes for immediate clear feedback
-        for (const r of this.item.redactRegions) {
-          if (r.mode === 'blackout') r.labelText = this.labelTextEnabled;
-        }
-      }
-      this.redraw();
-      this.onChange();
+        this.redraw();
+        this.onChange();
+      },
     });
-    const toggleText = document.createElement('span');
-    toggleText.textContent = t.redactLabelToggle;
-    this.labelToggleWrap.append(this.labelToggleInput, toggleText);
+    this.labelToggleWrap = labelToggle.el;
+    this.labelToggleInput = labelToggle.input;
 
     // Blur warning banner (visible when Blur is selected)
     this.blurWarningEl = document.createElement('div');

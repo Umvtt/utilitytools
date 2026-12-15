@@ -12,6 +12,7 @@ import {
 import type { FormatChoice } from '../tools/image-studio/types';
 import { createSafeZipBlob } from '../tools/image-studio/zipPackager';
 import { launchCelebration } from '../ui/celebration';
+import { createCustomSelect } from '../ui/controls';
 import { formatBytes } from '../ui/formatBytes';
 import { createIcon } from '../ui/icons';
 import type { ToastManager } from '../ui/toast';
@@ -428,15 +429,26 @@ export function mountToolWorkspaceView(params: {
       exactInput.step = 'any';
       exactInput.className = 'text-input text-input--compact';
       exactInput.disabled = !refLargest;
-      const unitSelect = document.createElement('select');
-      unitSelect.className = 'select-input';
-      unitSelect.disabled = !refLargest;
-      unitSelect.append(
-        Object.assign(document.createElement('option'), { value: 'kb', textContent: 'KB' }),
-        Object.assign(document.createElement('option'), { value: 'mb', textContent: 'MB' })
-      );
-      unitSelect.value = unit;
-      exactGroup.append(exactInput, unitSelect);
+      const unitSelect = createCustomSelect({
+        ariaLabel: t.targetSizeLabel,
+        value: unit,
+        compact: true,
+        disabled: !refLargest,
+        options: [
+          { value: 'kb', label: 'KB' },
+          { value: 'mb', label: 'MB' },
+        ],
+        onChange: (val) => {
+          unit = val === 'mb' ? 'mb' : 'kb';
+          if (targetBytes) {
+            exactInput.value =
+              unit === 'mb'
+                ? (targetBytes / 1048576).toFixed(2)
+                : String(Math.round(targetBytes / 1024));
+          }
+        },
+      });
+      exactGroup.append(exactInput, unitSelect.el);
       topRow.append(lbl, exactGroup);
 
       const slider = document.createElement('input');
@@ -482,7 +494,7 @@ export function mountToolWorkspaceView(params: {
           slider.value = String(pos);
           slider.style.setProperty('--slider-pct', `${(pos / 10).toFixed(1)}%`);
           unit = targetBytes >= 1048576 ? 'mb' : 'kb';
-          unitSelect.value = unit;
+          unitSelect.setValue(unit);
           exactInput.value =
             unit === 'mb'
               ? (targetBytes / 1048576).toFixed(2)
@@ -535,17 +547,8 @@ export function mountToolWorkspaceView(params: {
       exactInput.addEventListener('change', () => {
         const v = Number(exactInput.value);
         if (!Number.isFinite(v) || v <= 0) return;
-        targetBytes = Math.round(v * (unitSelect.value === 'mb' ? 1048576 : 1024));
+        targetBytes = Math.round(v * (unitSelect.getValue() === 'mb' ? 1048576 : 1024));
         syncUI(true);
-      });
-      unitSelect.addEventListener('change', () => {
-        unit = unitSelect.value === 'mb' ? 'mb' : 'kb';
-        if (targetBytes) {
-          exactInput.value =
-            unit === 'mb'
-              ? (targetBytes / 1048576).toFixed(2)
-              : String(Math.round(targetBytes / 1024));
-        }
       });
 
       const hint = document.createElement('p');

@@ -1,5 +1,6 @@
 import { getTranslations, type Language } from '../../i18n/translations';
 import { createIcon } from '../../ui/icons';
+import { createCustomSelect } from '../../ui/controls';
 import { validateImageFile } from '../../security/validation';
 import { decodeHeicToBitmap } from '../../tools/image-studio/heic';
 import {
@@ -81,20 +82,22 @@ export function mountScanToPdfPanel(
   nextBtn.append(createIcon('arrowRight', 14));
   pageNav.append(prevBtn, pageIdxBadge, nextBtn);
 
-  const filterSelect = document.createElement('select');
-  filterSelect.className = 'select-input';
-  const filters: Array<{ value: ScanFilterMode; label: string }> = [
-    { value: 'clean', label: t.scanFilterClean },
-    { value: 'bw', label: t.scanFilterBw },
-    { value: 'grayscale', label: t.scanFilterGray },
-    { value: 'original', label: t.scanFilterOriginal },
-  ];
-  for (const f of filters) {
-    const opt = document.createElement('option');
-    opt.value = f.value;
-    opt.textContent = f.label;
-    filterSelect.appendChild(opt);
-  }
+  const filterSelect = createCustomSelect({
+    ariaLabel: t.scanFilterClean,
+    value: 'clean',
+    options: [
+      { value: 'clean', label: t.scanFilterClean },
+      { value: 'bw', label: t.scanFilterBw },
+      { value: 'grayscale', label: t.scanFilterGray },
+      { value: 'original', label: t.scanFilterOriginal },
+    ],
+    onChange: (val) => {
+      const cur = pages[activeIdx];
+      if (!cur) return;
+      cur.filter = val as ScanFilterMode;
+      redraw();
+    },
+  });
 
   const rotateBtn = document.createElement('button');
   rotateBtn.type = 'button';
@@ -111,7 +114,7 @@ export function mountScanToPdfPanel(
   resetQuadBtn.className = 'btn btn--ghost btn--sm';
   resetQuadBtn.textContent = t.scanResetCorners;
 
-  controlsRow.append(pageNav, filterSelect, rotateBtn, previewBtn, resetQuadBtn);
+  controlsRow.append(pageNav, filterSelect.el, rotateBtn, previewBtn, resetQuadBtn);
 
   // Canvas stage
   const stage = document.createElement('div');
@@ -128,20 +131,18 @@ export function mountScanToPdfPanel(
   const applyRow = document.createElement('div');
   applyRow.className = 'pdf-apply-row';
 
-  const sizeSelect = document.createElement('select');
-  sizeSelect.className = 'select-input';
-  for (const [val, lbl] of [
-    ['a4', 'A4'],
-    ['letter', 'Letter'],
-    ['fit', t.pdfSizeFit],
-  ] as const) {
-    const o = document.createElement('option');
-    o.value = val;
-    o.textContent = lbl;
-    sizeSelect.appendChild(o);
-  }
-  sizeSelect.addEventListener('change', () => {
-    pageSize = sizeSelect.value as PdfPageSizePreset;
+  const sizeSelect = createCustomSelect({
+    ariaLabel: 'Page size',
+    value: 'a4',
+    compact: true,
+    options: [
+      { value: 'a4', label: 'A4' },
+      { value: 'letter', label: 'Letter' },
+      { value: 'fit', label: t.pdfSizeFit },
+    ],
+    onChange: (val) => {
+      pageSize = val as PdfPageSizePreset;
+    },
   });
 
   const buildBtn = document.createElement('button');
@@ -153,7 +154,7 @@ export function mountScanToPdfPanel(
   const statusEl = document.createElement('span');
   statusEl.className = 'field-hint';
 
-  applyRow.append(sizeSelect, buildBtn, statusEl);
+  applyRow.append(sizeSelect.el, buildBtn, statusEl);
   container.append(topRow, controlsRow, stage, hint, applyRow);
 
   async function loadPhotoFile(file: File): Promise<ScanPage | null> {
@@ -193,7 +194,7 @@ export function mountScanToPdfPanel(
     pageIdxBadge.textContent = `${activeIdx + 1} / ${pages.length}`;
     prevBtn.disabled = activeIdx === 0;
     nextBtn.disabled = activeIdx === pages.length - 1;
-    filterSelect.value = page.filter;
+    filterSelect.setValue(page.filter);
     previewBtn.classList.toggle('is-active', previewMode);
 
     if (previewMode) {
@@ -268,13 +269,6 @@ export function mountScanToPdfPanel(
   nextBtn.addEventListener('click', () => {
     activeIdx++;
     previewMode = false;
-    redraw();
-  });
-
-  filterSelect.addEventListener('change', () => {
-    const cur = pages[activeIdx];
-    if (!cur) return;
-    cur.filter = filterSelect.value as ScanFilterMode;
     redraw();
   });
 
