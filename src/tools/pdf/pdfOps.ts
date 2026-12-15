@@ -70,8 +70,19 @@ export function stripPdfMetadata(doc: PDFDocument): void {
 }
 
 export async function getPdfPageCount(bytes: Uint8Array): Promise<number> {
-  const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
-  return doc.getPageCount();
+  try {
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    if (doc.isEncrypted) {
+      throw new Error('PDF_ENCRYPTED');
+    }
+    return doc.getPageCount();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '';
+    if (msg === 'PDF_ENCRYPTED' || /encrypt/i.test(msg)) {
+      throw new Error('PDF_ENCRYPTED');
+    }
+    throw err;
+  }
 }
 
 export async function mergePdfs(pdfList: Uint8Array[]): Promise<Uint8Array> {

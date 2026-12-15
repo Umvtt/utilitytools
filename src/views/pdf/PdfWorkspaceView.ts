@@ -329,7 +329,8 @@ export function mountPdfWorkspaceView(
       const res = await pdfStore.addFiles(raw);
       const first = res.rejected[0];
       if (first) {
-        showBanner(`${first.name}: ${t.errNotPdf}`, 'err');
+        const msg = first.error === 'PDF_ENCRYPTED' ? t.errPdfEncrypted : t.errNotPdf;
+        showBanner(`${first.name}: ${msg}`, 'err');
       } else if (res.added > 0) {
         bannerMsg = '';
         renderBanner();

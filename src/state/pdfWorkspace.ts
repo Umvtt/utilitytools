@@ -121,8 +121,12 @@ export class PdfWorkspaceStore {
         totalBytes += bytes.byteLength;
         if (!this.activeId) this.activeId = id;
         added++;
-      } catch {
-        rejected.push({ name: file.name, error: 'NOT_A_PDF' });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        rejected.push({
+          name: file.name,
+          error: msg === 'PDF_ENCRYPTED' ? 'PDF_ENCRYPTED' : 'NOT_A_PDF',
+        });
       }
     }
 

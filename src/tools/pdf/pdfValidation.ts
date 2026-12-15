@@ -15,7 +15,8 @@ export type PdfValidationError =
   | 'PDF_EMPTY'
   | 'PDF_BATCH_TOO_MANY'
   | 'PDF_BATCH_TOO_LARGE'
-  | 'PDF_TOO_MANY_PAGES';
+  | 'PDF_TOO_MANY_PAGES'
+  | 'PDF_ENCRYPTED';
 
 /**
  * Checks whether the byte header contains the `%PDF-` signature within the

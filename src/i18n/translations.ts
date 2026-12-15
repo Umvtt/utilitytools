@@ -140,6 +140,7 @@ export interface Translations {
   errTargetUnreachable: string;
   errUnknown: string;
   errNotPdf: string;
+  errPdfEncrypted: string;
 
   // Tool groups
   groupImages: string;
@@ -371,6 +372,7 @@ export const translations: Record<Locale, Translations> = {
     errTargetUnreachable: 'Could not reach target size cleanly. Kept smallest usable result.',
     errUnknown: 'Processing failed. Try again.',
     errNotPdf: 'Not a valid PDF file (or over the 100 MB / 500 page limit).',
+    errPdfEncrypted: 'This PDF is password-protected. Unlock it before opening.',
 
     groupImages: 'Images',
     groupPdf: 'PDF',
@@ -596,6 +598,7 @@ export const translations: Record<Locale, Translations> = {
     errTargetUnreachable: 'Hedef boyuta inilemedi. En küçük kullanılabilir sonuç korundu.',
     errUnknown: 'İşlem başarısız oldu. Tekrar deneyin.',
     errNotPdf: 'Geçerli bir PDF değil (veya 100 MB / 500 sayfa sınırını aşıyor).',
+    errPdfEncrypted: 'Bu PDF şifre korumalı. Açmadan önce şifresini kaldırın.',
 
     groupImages: 'Görseller',
     groupPdf: 'PDF',

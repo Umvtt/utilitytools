@@ -375,7 +375,8 @@ export function mountHomeView(params: {
       const pdfRes = await pdfStore.addFiles(pdfs);
       const firstPdfErr = pdfRes.rejected[0];
       if (firstPdfErr) {
-        toast.show(`${firstPdfErr.name}: ${t.errNotPdf}`, 'error');
+        const msg = firstPdfErr.error === 'PDF_ENCRYPTED' ? t.errPdfEncrypted : t.errNotPdf;
+        toast.show(`${firstPdfErr.name}: ${msg}`, 'error');
       }
     }
     if (others.length > 0) {

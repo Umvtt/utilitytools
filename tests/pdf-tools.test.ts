@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFHexString, PDFName, PDFNumber, StandardFonts } from 'pdf-lib';
 import { hasPdfMagicBytes, parsePageRanges } from '../src/tools/pdf/pdfValidation';
 import {
   getPdfPageCount,
@@ -47,6 +47,23 @@ describe('PDF validation & page range parsing', () => {
     expect(hasPdfMagicBytes(valid)).toBe(true);
     expect(hasPdfMagicBytes(fakeSvg)).toBe(false);
     expect(hasPdfMagicBytes(fakeExe)).toBe(false);
+  });
+
+  it('rejects password-protected PDFs with PDF_ENCRYPTED', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([400, 600]);
+    const enc = doc.context.obj({
+      Filter: PDFName.of('Standard'),
+      V: PDFNumber.of(2),
+      R: PDFNumber.of(3),
+      Length: PDFNumber.of(128),
+      P: PDFNumber.of(-3904),
+      O: PDFHexString.of('00'.repeat(32)),
+      U: PDFHexString.of('11'.repeat(32)),
+    });
+    doc.context.trailerInfo.Encrypt = doc.context.register(enc);
+    const bytes = await doc.save({ useObjectStreams: false });
+    await expect(getPdfPageCount(bytes)).rejects.toThrow('PDF_ENCRYPTED');
   });
 
   it('parses valid page ranges and rejects out-of-bounds or malformed input', () => {
