@@ -1,5 +1,6 @@
 import { getTranslations, type Language } from '../../i18n/translations';
 import { createIcon, type IconName } from '../../ui/icons';
+import { createCustomSelect } from '../../ui/controls';
 import { formatBytes } from '../../ui/formatBytes';
 import { sanitizeBaseName } from '../../security/filenames';
 import { validateImageFile } from '../../security/validation';
@@ -1031,40 +1032,34 @@ function mountImagesToPdfPanel(
   useLoadedBtn.textContent = t.pdfUseLoadedImages;
   useLoadedBtn.classList.toggle('is-hidden', imageStore.getValidFiles().length === 0);
 
-  const sizeSel = document.createElement('select');
-  sizeSel.className = 'select-input';
-  for (const [v, lbl] of [
-    ['a4', 'A4'],
-    ['letter', 'Letter'],
-    ['fit', t.pdfSizeFit],
-  ] as const) {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = lbl;
-    sizeSel.appendChild(o);
-  }
-  sizeSel.addEventListener('change', () => {
-    pageSize = sizeSel.value as PdfPageSizePreset;
+  const sizeSel = createCustomSelect({
+    ariaLabel: 'Page size',
+    value: 'a4',
+    compact: true,
+    options: [
+      { value: 'a4', label: 'A4' },
+      { value: 'letter', label: 'Letter' },
+      { value: 'fit', label: t.pdfSizeFit },
+    ],
+    onChange: (val) => {
+      pageSize = val as PdfPageSizePreset;
+    },
   });
 
-  const marginSel = document.createElement('select');
-  marginSel.className = 'select-input';
-  for (const [v, lbl] of [
-    ['0', t.pdfMarginNone],
-    ['24', t.pdfMarginSmall],
-    ['48', t.pdfMarginNormal],
-  ] as const) {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = lbl;
-    if (v === '24') o.selected = true;
-    marginSel.appendChild(o);
-  }
-  marginSel.addEventListener('change', () => {
-    marginPt = Number(marginSel.value);
+  const marginSel = createCustomSelect({
+    ariaLabel: t.pdfMarginSmall,
+    value: '24',
+    options: [
+      { value: '0', label: t.pdfMarginNone },
+      { value: '24', label: t.pdfMarginSmall },
+      { value: '48', label: t.pdfMarginNormal },
+    ],
+    onChange: (val) => {
+      marginPt = Number(val);
+    },
   });
 
-  topRow.append(input, addBtn, useLoadedBtn, sizeSel, marginSel);
+  topRow.append(input, addBtn, useLoadedBtn, sizeSel.el, marginSel.el);
 
   const list = document.createElement('div');
   list.className = 'file-list';
@@ -1240,35 +1235,31 @@ function mountPdfToImagesPanel(
   const optsRow = document.createElement('div');
   optsRow.className = 'redact-toolbar';
 
-  const fmtSel = document.createElement('select');
-  fmtSel.className = 'select-input';
-  for (const [v, lbl] of [
-    ['image/jpeg', 'JPG'],
-    ['image/png', 'PNG'],
-    ['image/webp', 'WebP'],
-  ] as const) {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = lbl;
-    fmtSel.appendChild(o);
-  }
-  fmtSel.addEventListener('change', () => {
-    format = fmtSel.value as 'image/jpeg' | 'image/png' | 'image/webp';
+  const fmtSel = createCustomSelect({
+    ariaLabel: 'Format',
+    value: 'image/jpeg',
+    compact: true,
+    options: [
+      { value: 'image/jpeg', label: 'JPG' },
+      { value: 'image/png', label: 'PNG' },
+      { value: 'image/webp', label: 'WebP' },
+    ],
+    onChange: (val) => {
+      format = val as 'image/jpeg' | 'image/png' | 'image/webp';
+    },
   });
 
-  const dpiSel = document.createElement('select');
-  dpiSel.className = 'select-input';
-  for (const [v, lbl] of [
-    ['150', '150 DPI'],
-    ['220', '220 DPI'],
-  ] as const) {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = lbl;
-    dpiSel.appendChild(o);
-  }
-  dpiSel.addEventListener('change', () => {
-    dpi = Number(dpiSel.value);
+  const dpiSel = createCustomSelect({
+    ariaLabel: 'DPI',
+    value: '150',
+    compact: true,
+    options: [
+      { value: '150', label: '150 DPI' },
+      { value: '220', label: '220 DPI' },
+    ],
+    onChange: (val) => {
+      dpi = Number(val);
+    },
   });
 
   const rangeInput = document.createElement('input');
@@ -1276,7 +1267,7 @@ function mountPdfToImagesPanel(
   rangeInput.className = 'text-input text-input--sm';
   rangeInput.placeholder = `${t.pdfAllPages} (1-${file.pageCount})`;
 
-  optsRow.append(fmtSel, dpiSel, rangeInput);
+  optsRow.append(fmtSel.el, dpiSel.el, rangeInput);
 
   const applyRow = document.createElement('div');
   applyRow.className = 'pdf-apply-row';

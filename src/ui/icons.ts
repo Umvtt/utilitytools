@@ -44,7 +44,13 @@ export type IconName =
   | 'zoomOut'
   | 'eye'
   | 'arrowUp'
-  | 'arrowDown';
+  | 'arrowDown'
+  | 'chevronDown'
+  | 'film'
+  | 'music'
+  | 'fileText'
+  | 'folderZip'
+  | 'externalLink';
 
 const ICON_PATHS: Record<IconName, string[]> = {
   toolbox: [
@@ -128,6 +134,12 @@ const ICON_PATHS: Record<IconName, string[]> = {
   eye: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
   arrowUp: ['M12 19V5', 'm6 11 6-6 6 6'],
   arrowDown: ['M12 5v14', 'm6 13 6 6 6-6'],
+  chevronDown: ['m6 9 6 6 6-6'],
+  film: ['M4 4h16v16H4z', 'M8 4v16', 'M16 4v16', 'M4 9h4M16 9h4M4 15h4M16 15h4'],
+  music: ['M9 18V6l11-2v12', 'M6 18a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z', 'M17 16a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z'],
+  fileText: ['M6 2h8l5 5v15H6z', 'M14 2v5h5', 'M9 12h6', 'M9 16h6', 'M9 8h2'],
+  folderZip: ['M3 7h6l2 2h10v11H3z', 'M12 11v6', 'M10 13h4'],
+  externalLink: ['M15 3h6v6', 'M10 14 21 3', 'M18 13v6H5V6h6'],
 };
 
 export function createIcon(name: IconName, size = 18): SVGSVGElement {

@@ -238,6 +238,41 @@ export interface Translations {
   scanResetCorners: string;
   scanHint: string;
   scanBuildPdf: string;
+
+  // Stage 2 Media & Documents
+  groupMediaDocs: string;
+  toolFileViewerName: string;
+  toolFileViewerDesc: string;
+  toolDocxToPdfName: string;
+  toolDocxToPdfDesc: string;
+  viewerDropTitle: string;
+  viewerDropSub: string;
+  viewerEmptyHint: string;
+  viewerProgramBlocked: string;
+  viewerFieldName: string;
+  viewerFieldSize: string;
+  viewerFieldType: string;
+  viewerSpeedLabel: string;
+  viewerFullscreen: string;
+  viewerLoadSubtitles: string;
+  viewerMediaUnsupported: string;
+  viewerPlainTextNote: string;
+  viewerTruncatedNote: string;
+  viewerDocxCaveat: string;
+  viewerXlsxCaveat: string;
+  viewerSheetLabel: string;
+  viewerDocParseError: string;
+  viewerZipEmpty: string;
+  viewerZipBombBlocked: string;
+  viewerUnsupportedFormat: string;
+  viewerLinkConfirmTitle: string;
+  viewerLinkConfirmBody: string;
+  viewerLinkOpenBtn: string;
+  docxDropTitle: string;
+  docxDropSub: string;
+  docxEmptyHint: string;
+  docxConvertBtn: string;
+  docxToPdfLimitsNotice: string;
 }
 
 export type Language = Locale;
@@ -468,6 +503,44 @@ export const translations: Record<Locale, Translations> = {
     scanResetCorners: 'Reset corners',
     scanHint: 'Drag the 4 orange corner handles to the page edges, pick a filter, then build the PDF.',
     scanBuildPdf: 'Build scanned PDF',
+
+    groupMediaDocs: 'Media and documents',
+    toolFileViewerName: 'File viewer',
+    toolFileViewerDesc: 'View PDFs, audio, video, images, text, code, DOCX, XLSX, and ZIP safely.',
+    toolDocxToPdfName: 'Word to PDF',
+    toolDocxToPdfDesc: 'Convert a DOCX document to PDF in your browser (basic layout).',
+    viewerDropTitle: 'Drop any supported file here',
+    viewerDropSub: 'PDF, audio, video, images, text/code, DOCX, XLSX, or ZIP. Never runs scripts.',
+    viewerEmptyHint: 'Drop a file below to view or play it safely inside the browser.',
+    viewerProgramBlocked: 'Programs cannot be run or previewed here for safety. Only basic file details are shown.',
+    viewerFieldName: 'Name',
+    viewerFieldSize: 'Size',
+    viewerFieldType: 'Type',
+    viewerSpeedLabel: 'Playback speed',
+    viewerFullscreen: 'Full screen',
+    viewerLoadSubtitles: 'Load subtitles (.srt / .vtt)',
+    viewerMediaUnsupported:
+      'Your browser could not play this file. Playback depends on the browser and how the media was encoded, not just its extension.',
+    viewerPlainTextNote: 'Shown as plain text only. Scripts and HTML are never executed.',
+    viewerTruncatedNote: 'Large file truncated for fast viewing.',
+    viewerDocxCaveat:
+      'Preview layout may differ from Microsoft Word. Macros and external links/images are never loaded automatically.',
+    viewerXlsxCaveat:
+      'Preview layout may differ from Excel. Formulas and macros are never run; cached values are shown.',
+    viewerSheetLabel: 'Sheet',
+    viewerDocParseError: 'Could not read this file. It may be corrupted or use an unsupported format.',
+    viewerZipEmpty: 'This ZIP archive has no files.',
+    viewerZipBombBlocked: 'Blocked: this ZIP archive exceeds safety limits (too many files or extreme compression ratio).',
+    viewerUnsupportedFormat: 'This binary format cannot be previewed directly in the browser.',
+    viewerLinkConfirmTitle: 'Open outside link?',
+    viewerLinkConfirmBody: 'This link came from inside the file. Check the address before opening it:',
+    viewerLinkOpenBtn: 'Open link',
+    docxDropTitle: 'Drop a Word (.docx) file here',
+    docxDropSub: 'Runs in your browser. Best for text, headings, lists, simple tables, and embedded images.',
+    docxEmptyHint: 'Drop a .docx file below to convert it to PDF.',
+    docxConvertBtn: 'Convert to PDF',
+    docxToPdfLimitsNotice:
+      'Layout limits: works well for text, headings, lists, simple tables, and embedded JPG/PNG images. Complex Word layouts, custom fonts, columns, headers/footers, and equations will differ from Microsoft Word.',
   },
   tr: {
     appName: 'File Toolbox',
@@ -694,6 +767,44 @@ export const translations: Record<Locale, Translations> = {
     scanResetCorners: 'Köşeleri sıfırla',
     scanHint: '4 turuncu köşe tutamacını sayfa kenarlarına sürükleyin, filtre seçin ve PDF oluşturun.',
     scanBuildPdf: 'Taranmış PDF oluştur',
+
+    groupMediaDocs: 'Medya ve belgeler',
+    toolFileViewerName: 'Dosya görüntüleyici',
+    toolFileViewerDesc: 'PDF, ses, video, görsel, metin, kod, DOCX, XLSX ve ZIP dosyalarını güvenle açın.',
+    toolDocxToPdfName: 'Word’den PDF’ye',
+    toolDocxToPdfDesc: 'DOCX belgesini tarayıcıda PDF’ye çevirin (temel düzen).',
+    viewerDropTitle: 'Desteklenen herhangi bir dosyayı bırakın',
+    viewerDropSub: 'PDF, ses, video, görsel, metin/kod, DOCX, XLSX veya ZIP. Betik çalıştırmaz.',
+    viewerEmptyHint: 'Tarayıcı içinde güvenle görüntülemek veya oynatmak için aşağıya bir dosya bırakın.',
+    viewerProgramBlocked: 'Güvenlik nedeniyle program dosyaları çalıştırılmaz ve önizlenmez. Yalnızca temel bilgiler gösterilir.',
+    viewerFieldName: 'Ad',
+    viewerFieldSize: 'Boyut',
+    viewerFieldType: 'Tür',
+    viewerSpeedLabel: 'Oynatma hızı',
+    viewerFullscreen: 'Tam ekran',
+    viewerLoadSubtitles: 'Altyazı yükle (.srt / .vtt)',
+    viewerMediaUnsupported:
+      'Tarayıcınız bu dosyayı oynatamadı. Oynatma yalnızca uzantıya değil, tarayıcıya ve dosyanın kodlanmasına bağlıdır.',
+    viewerPlainTextNote: 'Yalnızca düz metin olarak gösterilir. Betikler ve HTML kesinlikle çalıştırılmaz.',
+    viewerTruncatedNote: 'Hızlı görüntüleme için büyük dosya kısaltıldı.',
+    viewerDocxCaveat:
+      'Önizleme düzeni Microsoft Word’den farklı olabilir. Makrolar ve dış bağlantılar/görseller otomatik yüklenmez.',
+    viewerXlsxCaveat:
+      'Önizleme düzeni Excel’den farklı olabilir. Formüller ve makrolar çalıştırılmaz; kayıtlı değerler gösterilir.',
+    viewerSheetLabel: 'Sayfa',
+    viewerDocParseError: 'Bu dosya okunamadı. Bozuk veya desteklenmeyen bir biçimde olabilir.',
+    viewerZipEmpty: 'Bu ZIP arşivinde dosya yok.',
+    viewerZipBombBlocked: 'Engellendi: bu ZIP arşivi güvenlik sınırlarını aşıyor (çok fazla dosya veya aşırı sıkıştırma oranı).',
+    viewerUnsupportedFormat: 'Bu ikili dosya biçimi tarayıcıda doğrudan önizlenemiyor.',
+    viewerLinkConfirmTitle: 'Dış bağlantı açılsın mı?',
+    viewerLinkConfirmBody: 'Bu bağlantı dosyanın içinden geldi. Açmadan önce adresi kontrol edin:',
+    viewerLinkOpenBtn: 'Bağlantıyı aç',
+    docxDropTitle: 'Bir Word (.docx) dosyası bırakın',
+    docxDropSub: 'Tarayıcınızda çalışır. Metin, başlık, liste, basit tablo ve gömülü görseller için uygundur.',
+    docxEmptyHint: 'PDF’ye çevirmek için aşağıya bir .docx dosyası bırakın.',
+    docxConvertBtn: 'PDF’ye çevir',
+    docxToPdfLimitsNotice:
+      'Düzen sınırları: metin, başlık, liste, basit tablo ve gömülü JPG/PNG görseller için iyi çalışır. Karmaşık Word düzenleri, özel yazı tipleri, sütunlar, üst/alt bilgiler ve denklemler Microsoft Word’den farklı görünür.',
   },
 };
 

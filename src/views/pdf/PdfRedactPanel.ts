@@ -1,5 +1,6 @@
 import { getTranslations, type Language } from '../../i18n/translations';
 import { createIcon } from '../../ui/icons';
+import { createCustomCheckbox } from '../../ui/controls';
 import {
   destroyPdfDocument,
   openPdfDocument,
@@ -95,21 +96,19 @@ export function mountPdfRedactPanel(
   const optsRow = document.createElement('div');
   optsRow.className = 'pdf-options-row';
 
-  const labelWrap = document.createElement('label');
-  labelWrap.className = 'checkbox-line';
-  const labelChk = document.createElement('input');
-  labelChk.type = 'checkbox';
-  labelChk.checked = false;
-  labelWrap.append(labelChk, document.createTextNode(t.redactLabelToggle));
+  const labelToggle = createCustomCheckbox({
+    label: t.redactLabelToggle,
+    checked: false,
+  });
+  const labelChk = labelToggle.input;
 
-  const flattenWrap = document.createElement('label');
-  flattenWrap.className = 'checkbox-line';
-  const flattenChk = document.createElement('input');
-  flattenChk.type = 'checkbox';
-  flattenChk.checked = false;
-  flattenWrap.append(flattenChk, document.createTextNode(t.pdfRedactFlattenAll));
+  const flattenToggle = createCustomCheckbox({
+    label: t.pdfRedactFlattenAll,
+    checked: false,
+  });
+  const flattenChk = flattenToggle.input;
 
-  optsRow.append(labelWrap, flattenWrap);
+  optsRow.append(labelToggle.el, flattenToggle.el);
 
   // Canvas stage
   const stage = document.createElement('div');

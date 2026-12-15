@@ -18,7 +18,9 @@ export type PdfToolRouteId =
   | 'pdf-sign'
   | 'scan-to-pdf';
 
-export type ToolRouteId = 'home' | ImageToolRouteId | PdfToolRouteId;
+export type ViewerToolRouteId = 'file-viewer' | 'docx-to-pdf';
+
+export type ToolRouteId = 'home' | ImageToolRouteId | PdfToolRouteId | ViewerToolRouteId;
 
 export const IMAGE_TOOL_ROUTES = new Set<ToolRouteId>([
   'compress',
@@ -42,10 +44,13 @@ export const PDF_TOOL_ROUTES = new Set<ToolRouteId>([
   'scan-to-pdf',
 ]);
 
+export const VIEWER_TOOL_ROUTES = new Set<ToolRouteId>(['file-viewer', 'docx-to-pdf']);
+
 export const VALID_TOOL_ROUTES = new Set<ToolRouteId>([
   'home',
   ...IMAGE_TOOL_ROUTES,
   ...PDF_TOOL_ROUTES,
+  ...VIEWER_TOOL_ROUTES,
 ]);
 
 export function parseHashRoute(hash: string): ToolRouteId {
