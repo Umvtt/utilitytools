@@ -1,5 +1,5 @@
 import { translations, type Locale } from '../i18n/translations';
-import type { ToolRouteId } from '../router';
+import type { ImageToolRouteId, ToolRouteId } from '../router';
 import type { PipelineStep, WorkspaceStore } from '../state/workspace';
 import {
   SLIDER_STEPS,
@@ -20,18 +20,18 @@ import { CropCanvasEditor, type CropState } from './CropCanvas';
 import { TOOL_CATALOG } from './HomeView';
 import { RedactCanvasEditor } from './RedactCanvas';
 
-const NEXT_SUGGESTIONS: Record<Exclude<ToolRouteId, 'home'>, Array<Exclude<ToolRouteId, 'home'>>> = {
-  redact: ['crop', 'resize', 'compress'],
-  crop: ['resize', 'compress', 'convert'],
-  resize: ['compress', 'convert', 'metadata'],
-  compress: ['convert', 'redact', 'metadata'],
-  convert: ['compress', 'resize', 'metadata'],
-  metadata: ['compress', 'convert', 'redact'],
+const NEXT_SUGGESTIONS: Record<ImageToolRouteId, Array<Exclude<ToolRouteId, 'home'>>> = {
+  redact: ['crop', 'resize', 'compress', 'images-to-pdf'],
+  crop: ['resize', 'compress', 'convert', 'images-to-pdf'],
+  resize: ['compress', 'convert', 'metadata', 'images-to-pdf'],
+  compress: ['convert', 'redact', 'metadata', 'images-to-pdf'],
+  convert: ['compress', 'resize', 'metadata', 'images-to-pdf'],
+  metadata: ['compress', 'convert', 'redact', 'images-to-pdf'],
 };
 
 export function mountToolWorkspaceView(params: {
   container: HTMLElement;
-  toolId: Exclude<ToolRouteId, 'home'>;
+  toolId: ImageToolRouteId;
   locale: Locale;
   store: WorkspaceStore;
   toast: ToastManager;
