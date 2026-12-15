@@ -29,15 +29,16 @@ Tracks every planned feature across stages. Kept up to date as each stage is bui
 - [x] Sign PDFs (draw/type/upload signature, place/resize on page, flatten permanently)
 - [x] Scan to PDF (straighten/perspective-correct and clean up photos of pages into a crisp PDF)
 
-## Stage 2 — File Viewer & Document Previews
-- [ ] Audio player (MP3, WAV, OGG, M4A, AAC, FLAC — honest browser-support messages)
-- [ ] Video player (MP4, WebM, MOV, MKV where supported, playback speed, fullscreen, SRT/VTT subtitles)
-- [ ] Image viewer (JPG, PNG, WebP, GIF, BMP, AVIF, HEIC)
-- [ ] Text & code viewer (TXT, Markdown, CSV, JSON, HTML/SVG/JS/code shown strictly as plain text)
-- [ ] Safe program inspection (EXE, APK, BAT, etc. show name, size, and type only)
-- [ ] Document previews: DOCX and XLSX (layout caveat, no macros/formulas executed, no external images/fonts/links loaded)
-- [ ] Word (DOCX) to PDF conversion in the browser *(limits explained before building)*
-- [ ] ZIP viewer (list contents and preview supported files safely with ZIP-bomb limits)
+## Stage 2 — File Viewer & Document Previews (`feat/stage-2-file-viewer`)
+- [x] Custom accessible Swiss Workshop checkboxes and dropdown menus (keyboard, search, phone bottom sheet) across the entire app
+- [x] Audio player (MP3, WAV, OGG, M4A, AAC, FLAC — honest browser-support messages)
+- [x] Video player (MP4, WebM, MOV, MKV where supported, speed, fullscreen, SRT/VTT subtitles)
+- [x] Image viewer (JPG, PNG, WebP, GIF, BMP, AVIF, HEIC)
+- [x] Text & code viewer (TXT, Markdown, CSV, JSON, HTML/SVG/JS/code shown strictly as plain text)
+- [x] Safe program inspection (EXE, APK, BAT, etc. show name, size, and type only)
+- [x] Document previews: DOCX and XLSX (layout caveat, no macros/formulas executed, no external images/fonts/links loaded, links ask before opening)
+- [x] Word (DOCX) to PDF conversion in the browser (clearly labelled with layout limits)
+- [x] ZIP viewer (list contents and preview supported files safely with ZIP-bomb limits)
 
 ## Stage 3 — Text Redactor & Batch File Renamer
 - [ ] Text redactor (auto-detect names, phone numbers, emails, ID/card numbers, and addresses; manual marking for missed items; clear review warning)

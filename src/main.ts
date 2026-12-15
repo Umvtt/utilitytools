@@ -9,7 +9,14 @@ import {
   translations,
   type Locale,
 } from './i18n/translations';
-import { HashRouter, PDF_TOOL_ROUTES, type PdfToolRouteId, type ToolRouteId } from './router';
+import {
+  HashRouter,
+  PDF_TOOL_ROUTES,
+  VIEWER_TOOL_ROUTES,
+  type PdfToolRouteId,
+  type ToolRouteId,
+  type ViewerToolRouteId,
+} from './router';
 import { store } from './state/workspace';
 import { pdfStore } from './state/pdfWorkspace';
 import { createIcon } from './ui/icons';
@@ -139,6 +146,21 @@ function mountApp(): void {
         unmountView = mountPdfWorkspaceView(
           main,
           route as PdfToolRouteId,
+          locale,
+          (r) => router.navigate(r)
+        );
+      });
+    } else if (VIEWER_TOOL_ROUTES.has(route)) {
+      const loading = document.createElement('p');
+      loading.className = 'field-hint';
+      loading.textContent = translations[locale].statusProcessing;
+      main.replaceChildren(loading);
+
+      void import('./views/viewer/FileViewerView').then(({ mountViewerWorkspaceView }) => {
+        if (myToken !== routeToken) return;
+        unmountView = mountViewerWorkspaceView(
+          main,
+          route as ViewerToolRouteId,
           locale,
           (r) => router.navigate(r)
         );

@@ -2,11 +2,12 @@ import { translations, type Locale } from '../i18n/translations';
 import type { ToolRouteId } from '../router';
 import type { WorkspaceStore } from '../state/workspace';
 import { pdfStore } from '../state/pdfWorkspace';
-import { hasPdfMagicBytes } from '../tools/pdf/pdfValidation';
+import { viewerStore } from '../state/viewerWorkspace';
+import { classifyFileBytes } from '../tools/viewer/fileClassifier';
 import { createIcon, type IconName } from '../ui/icons';
 import type { ToastManager } from '../ui/toast';
 
-export type ToolGroupId = 'images' | 'pdf';
+export type ToolGroupId = 'images' | 'pdf' | 'media';
 
 export interface ToolDef {
   id: Exclude<ToolRouteId, 'home'>;
@@ -21,6 +22,7 @@ export interface ToolDef {
 export const TOOL_GROUPS: Array<{ id: ToolGroupId; labelKey: keyof typeof translations.en }> = [
   { id: 'images', labelKey: 'groupImages' },
   { id: 'pdf', labelKey: 'groupPdf' },
+  { id: 'media', labelKey: 'groupMediaDocs' },
 ];
 
 export const TOOL_CATALOG: ToolDef[] = [
@@ -171,6 +173,27 @@ export const TOOL_CATALOG: ToolDef[] = [
     descKey: 'toolScanToPdfDesc',
     keywords: 'scan document photo straighten perspective clean pdf tara belge düzleştir',
   },
+
+  // Media & Documents
+  {
+    id: 'file-viewer',
+    group: 'media',
+    num: '17',
+    icon: 'fileText',
+    nameKey: 'toolFileViewerName',
+    descKey: 'toolFileViewerDesc',
+    keywords:
+      'view open play audio video mp3 wav ogg m4a aac flac mp4 webm mov mkv docx xlsx zip text code json csv markdown gif bmp avif görüntüle oynat aç',
+  },
+  {
+    id: 'docx-to-pdf',
+    group: 'media',
+    num: '18',
+    icon: 'filePdf',
+    nameKey: 'toolDocxToPdfName',
+    descKey: 'toolDocxToPdfDesc',
+    keywords: 'word docx to pdf convert belge pdf çevir dönüştür',
+  },
 ];
 
 export function mountHomeView(params: {
@@ -228,8 +251,11 @@ export function mountHomeView(params: {
       for (const id of store.getSuggestedTools()) out.add(id);
       out.add('images-to-pdf');
       out.add('scan-to-pdf');
+      out.add('file-viewer');
     }
     for (const id of pdfStore.getSuggestedTools()) out.add(id);
+    if (pdfStore.files.length > 0) out.add('file-viewer');
+    for (const id of viewerStore.getSuggestedTools()) out.add(id);
     return out;
   };
 
@@ -313,7 +339,7 @@ export function mountHomeView(params: {
 
   searchInput.addEventListener('input', renderGroups);
 
-  // Drop files first strip (accepts Images & PDFs)
+  // Drop files first strip (accepts any file type)
   const dropzone = document.createElement('div');
   dropzone.className = 'dropzone is-compact';
   dropzone.tabIndex = 0;
@@ -339,15 +365,13 @@ export function mountHomeView(params: {
   const fileInput = document.createElement('input');
   fileInput.type = 'file';
   fileInput.multiple = true;
-  fileInput.accept =
-    'application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,.jpg,.jpeg,.png,.webp';
   fileInput.className = 'sr-only-input';
   fileInput.tabIndex = -1;
 
   dropzone.append(dropIcon, dropText, pickBtn, fileInput);
 
   const updateDropText = () => {
-    const total = store.getValidFiles().length + pdfStore.files.length;
+    const total = viewerStore.items.length || store.getValidFiles().length + pdfStore.files.length;
     if (total > 0) {
       dropTitle.textContent = `${total} ${total === 1 ? t.fileWord : t.filesWord} ${t.homeDropLoaded}`;
       dropSub.textContent = t.homeDropSub;
@@ -360,16 +384,23 @@ export function mountHomeView(params: {
   const handleFiles = async (files: File[]) => {
     if (files.length === 0) return;
     const pdfs: File[] = [];
-    const others: File[] = [];
+    const editableImages: File[] = [];
 
     for (const f of files) {
-      const head = new Uint8Array(await f.slice(0, 1024).arrayBuffer());
-      if (hasPdfMagicBytes(head)) {
+      const head = new Uint8Array(await f.slice(0, 4096).arrayBuffer());
+      const info = classifyFileBytes(f.name, head);
+      if (info.kind === 'pdf') {
         pdfs.push(f);
-      } else {
-        others.push(f);
+      } else if (
+        info.kind === 'image' &&
+        ['jpeg', 'png', 'webp', 'heic'].includes(info.subKind ?? '')
+      ) {
+        editableImages.push(f);
       }
     }
+
+    // Always register in File Viewer so any file can be opened immediately
+    await viewerStore.addFiles(files);
 
     if (pdfs.length > 0) {
       const pdfRes = await pdfStore.addFiles(pdfs);
@@ -379,8 +410,8 @@ export function mountHomeView(params: {
         toast.show(`${firstPdfErr.name}: ${msg}`, 'error');
       }
     }
-    if (others.length > 0) {
-      const imgRes = await store.addFiles(others);
+    if (editableImages.length > 0) {
+      const imgRes = await store.addFiles(editableImages);
       if (imgRes.batchError) {
         toast.show(
           imgRes.batchError === 'batch_too_many' ? t.errBatchTooMany : t.errBatchTooLarge,
@@ -451,10 +482,15 @@ export function mountHomeView(params: {
     updateDropText();
     renderGroups();
   });
+  const unsubViewer = viewerStore.subscribe(() => {
+    updateDropText();
+    renderGroups();
+  });
 
   return () => {
     unsubImg();
     unsubPdf();
+    unsubViewer();
     window.removeEventListener('keydown', onKeyDown);
   };
 }
